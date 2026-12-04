@@ -12,6 +12,7 @@ test.describe("built files", () => {
       "X-Frame-Options: DENY", "Referrer-Policy", "Permissions-Policy", "X-Robots-Tag: noindex"]) expect(h).toContain(k);
     expect(h).toContain("script-src 'self'");
     expect(h).toContain("frame-ancestors 'none'");
+    expect(h).toContain("upgrade-insecure-requests");
   });
 
   test("no inline scripts (so the strict CSP works)", () => {

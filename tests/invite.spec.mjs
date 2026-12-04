@@ -125,7 +125,7 @@ test("loads nothing from other websites (no trackers, fonts self-hosted)", async
   const outside = [];
   page.on("request", (r) => { if (!r.url().startsWith(baseURL) && !r.url().startsWith("data:")) outside.push(r.url()); });
   await openInvite(page);
-  await page.mouse.wheel(0, 4000);
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await page.waitForLoadState("networkidle");
   expect(outside).toEqual([]);
 });

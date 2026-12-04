@@ -34,7 +34,7 @@ test.describe("security", () => {
     await page.goto("/");
     await page.getByRole("button", { name: "Open Invitation" }).click();
     await page.locator("#card3d").click({ position: { x: 30, y: 160 } });
-    await page.mouse.wheel(0, 6000);
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await page.waitForTimeout(1500);
     problems.push(...(await page.evaluate(() => window.__csp)));
     expect(problems).toEqual([]);

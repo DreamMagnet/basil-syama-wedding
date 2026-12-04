@@ -23,7 +23,11 @@ createServer((req, res) => {
   let file = normalize(join(root, url));
   if (!file.startsWith(root)) { res.writeHead(403).end(); return; }
   if (existsSync(file) && statSync(file).isDirectory()) file = join(file, "index.html");
-  for (const r of rules) if (r.re.test(url)) for (const [k, v] of r.h) res.setHeader(k, v);
+  for (const r of rules) if (r.re.test(url)) for (const [k, v] of r.h) {
+    // This test server is plain http on localhost, so drop the "upgrade to https" rule
+    // (Safari would otherwise try https://127.0.0.1 and fail). The live site is always https.
+    res.setHeader(k, k === "Content-Security-Policy" ? v.replace(/;\s*upgrade-insecure-requests/, "") : v);
+  }
   if (!existsSync(file)) { res.writeHead(404).end("Not found"); return; }
   res.setHeader("Content-Type", types[extname(file)] || "application/octet-stream");
   res.end(readFileSync(file));
