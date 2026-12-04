@@ -57,7 +57,7 @@ const waText = encodeURIComponent(`You're invited to the wedding of ${couple} on
         </h1>
         <O kind="divider" class="reveal" />
         <p class="hero__date reveal">{w.dateDisplay}</p>
-        <p class="hero__place reveal">Pattimattom, Kerala</p>
+        {w.place && <p class="hero__place reveal">{w.place}</p>}
       </div>
       <a href="#invite" class="scroll-cue" aria-label="Scroll down"><span></span></a>
     </section>

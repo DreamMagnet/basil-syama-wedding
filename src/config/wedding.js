@@ -24,6 +24,7 @@ export const wedding = {
   dateISO: "2027-01-09T10:30:00+05:30",
   dateDisplay: "Saturday, 9 January 2027",
   dateShort: "09 · 01 · 2027",
+  place: "Mazhuvannoor, Kerala", // shown under the date on the first screen
 
   events: [
     {
@@ -34,7 +35,7 @@ export const wedding = {
       start: "2027-01-09T10:30:00+05:30",
       end: "2027-01-09T12:00:00+05:30",
       venue: "St. Thomas Jacobite Syrian Cathedral Great Church",
-      address: "Ernakulam–Thekkady Road, Pattimattom, Kerala 683562",
+      address: "Mazhuvannoor, South Mazhuvannoor, Kerala",
       mapUrl: "https://maps.app.goo.gl/evDQEFKWESiQVSag6",
       icon: "church",
     },
