@@ -25,7 +25,7 @@ test("loads with no errors and correct title", async ({ page }) => {
 test("envelope opens and unlocks scrolling", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#opener")).toBeVisible();
-  await expect(page.locator(".opener__names")).toHaveText(`${w.groom} & ${w.bride}`);
+  await expect(page.locator(".opener__names")).toHaveText(`${w.groom} & ${w.brideName}`);
   await openInvite(page);
   await expect(page.locator("html")).not.toHaveClass(/locked/);
 });
@@ -72,6 +72,7 @@ test("names, date, verse and place are shown", async ({ page }) => {
   const names = page.locator("h1.names");
   await expect(names).toContainText(w.groom);
   await expect(names).toContainText(w.bride);
+  if (w.brideTitle) await expect(names).toContainText(w.brideTitle);
   await expect(page.locator(".hero__date")).toHaveText(w.dateDisplay);
   await expect(page.locator(".hero__place")).toHaveText(w.place);
   await expect(page.locator(".invite .verse")).toContainText(w.verse.ref);
@@ -116,7 +117,7 @@ test("WhatsApp share link is valid and carries the invite", async ({ page }) => 
   expect(u.hostname).toBe("api.whatsapp.com");
   expect(u.pathname).toBe("/send");
   const text = u.searchParams.get("text");
-  expect(text).toContain(`${w.groom} & ${w.bride}`);
+  expect(text).toContain(`${w.groom} & ${w.brideName}`);
   expect(text).toContain(w.dateDisplay);
   for (const ev of w.events) expect(text).toContain(ev.venue);
   expect(text).toMatch(/https:\/\/\S+/);

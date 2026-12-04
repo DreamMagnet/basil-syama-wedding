@@ -6,6 +6,9 @@
 export const wedding = {
   groom: "Basil",
   bride: "Syama",
+  brideTitle: "Dr.", // shown before the bride's name; "" to hide
+  // Full names as shown on the invitation
+  get brideName() { return [this.brideTitle, this.bride].filter(Boolean).join(" "); },
   monogram: "B & S",
 
   // Shown under the names. Fill in parents later, e.g. "Son of Mr. & Mrs. ..."
@@ -68,8 +71,8 @@ export const wedding = {
   },
 
   site: {
-    title: "Basil & Syama · Wedding Invitation",
-    description: "Join us as Basil & Syama are united in holy matrimony on 9 January 2027.",
+    title: "Basil & Dr. Syama · Wedding Invitation",
+    description: "Join us as Basil & Dr. Syama are united in holy matrimony on 9 January 2027.",
     // Set to your final address once the domain is chosen.
     url: "https://basil-syama-wedding.pages.dev",
   },

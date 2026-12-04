@@ -271,3 +271,7 @@ html:not(.js) .tap-hint { display: none; }
 }
 button.tap-hint { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 1rem; margin-top: .9rem; background: none; border: 0; cursor: pointer; }
 .inside__close { margin-top: .6rem; min-height: 44px; padding: 0 1rem; background: none; border: 0; cursor: pointer; font-family: var(--sans); font-size: .7rem; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); text-decoration: underline; text-underline-offset: 4px; }
+
+/* Honorific (e.g. "Dr.") before a script name */
+.footer .script .title { color: var(--gold-soft); }
+.script .title { font-family: var(--serif); font-style: italic; font-size: .42em; letter-spacing: .02em; color: var(--gold-deep); margin: 0 .18em 0 .25em; vertical-align: .55em; }

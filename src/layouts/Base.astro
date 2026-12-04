@@ -23,7 +23,7 @@ const og = ogImage ? new URL(ogImage, Astro.site).href : undefined;
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content={`${wedding.groom} & ${wedding.bride} · ${wedding.dateShort}`} />
+    <meta property="og:title" content={`${wedding.groom} & ${wedding.brideName} · ${wedding.dateShort}`} />
     <meta property="og:description" content={description} />
     {og && <meta property="og:image" content={og} />}
     <meta name="twitter:card" content="summary_large_image" />

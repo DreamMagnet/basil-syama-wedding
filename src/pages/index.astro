@@ -5,7 +5,7 @@ import O from "../components/Ornaments.astro";
 import { wedding as w } from "../config/wedding.js";
 import { googleCalUrl, findImage, galleryImages } from "../lib.js";
 
-const couple = `${w.groom} & ${w.bride}`;
+const couple = `${w.groom} & ${w.brideName}`;
 const hero = findImage("hero");
 const couplePhoto = findImage("couple");
 const gallery = galleryImages();
@@ -25,7 +25,7 @@ const waHref = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareMsg
         <div class="envelope__body"></div>
         <div class="seal"><span>{w.groom[0]}<i>&amp;</i>{w.bride[0]}</span></div>
       </div>
-      <p class="opener__names script">{couple}</p>
+      <p class="opener__names script">{w.groom} &amp; {w.brideTitle && <small class="title">{w.brideTitle}</small>}{w.bride}</p>
       <button class="btn btn--gold" id="openBtn" type="button">Open Invitation</button>
     </div>
   </div>
@@ -51,7 +51,7 @@ const waHref = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareMsg
       <div class={`hero__card inside ${hero ? "hero__card--photo" : ""}`} aria-hidden="true" id="cardInside">
         <O kind="cross" class="inside__cross" />
         <p class="eyebrow">Together with their families</p>
-        <p class="inside__names script">{w.groom} <span>&amp;</span> {w.bride}</p>
+        <p class="inside__names script">{w.groom} <span>&amp;</span> {w.brideTitle && <small class="title">{w.brideTitle}</small>}{w.bride}</p>
         <p class="inside__line">request the honour of your presence at their marriage</p>
         <O kind="divider" />
         <ul class="inside__events">
@@ -73,7 +73,7 @@ const waHref = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareMsg
         <h1 class="names reveal">
           <span class="script">{w.groom}</span>
           <span class="amp">&amp;</span>
-          <span class="script">{w.bride}</span>
+          <span class="script">{w.brideTitle && <small class="title">{w.brideTitle}</small>}{w.bride}</span>
         </h1>
         <O kind="divider" class="reveal" />
         <p class="hero__date reveal">{w.dateDisplay}</p>
@@ -99,7 +99,7 @@ const waHref = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareMsg
         </div>
         <span class="parents__amp">&amp;</span>
         <div>
-          <p class="script parents__name">{w.bride}</p>
+          <p class="script parents__name">{w.brideTitle && <small class="title">{w.brideTitle}</small>}{w.bride}</p>
           {w.brideParents && <p class="muted">{w.brideParents}</p>}
         </div>
       </div>
@@ -206,7 +206,7 @@ const waHref = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareMsg
   </main>
 
   <footer class="footer">
-    <p class="script footer__names">{couple}</p>
+    <p class="script footer__names">{w.groom} &amp; {w.brideTitle && <small class="title">{w.brideTitle}</small>}{w.bride}</p>
     <p class="footer__date">{w.dateShort}</p>
     {w.withLoveFrom && <p class="muted">With love from {w.withLoveFrom}</p>}
   </footer>
