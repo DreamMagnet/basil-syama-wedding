@@ -154,7 +154,6 @@ h1, h2, h3, p { margin: 0; overflow-wrap: anywhere; }
 .event__meta strong { font-weight: 500; }
 .event__actions { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; position: relative; }
 .event__actions .btn { flex: 1 1 150px; }
-.events__ics { margin-top: 1.6rem; font-size: .95rem; }
 
 /* Gallery */
 .gallery__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(46%, 240px), 1fr)); gap: clamp(.5rem, 2vw, 1rem); margin-top: 2rem; }
