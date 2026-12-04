@@ -11,7 +11,8 @@ const couplePhoto = findImage("couple");
 const gallery = galleryImages();
 const shareImg = findImage("share") ?? hero;
 const og = shareImg ? (await getImage({ src: shareImg, width: 1200, height: 630, fit: "cover", format: "jpeg" })).src : undefined;
-const waText = encodeURIComponent(`You're invited to the wedding of ${couple} on ${w.dateDisplay}. ${w.site.url}`);
+const shareMsg = `You're invited to the wedding of ${couple} 💍\n${w.dateDisplay}\n${w.events.map((e) => `${e.time}: ${e.name}, ${e.venue}`).join("\n")}\n\nView the invitation: `;
+const waHref = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareMsg + w.site.url)}`;
 ---
 <Base ogImage={og}>
   <!-- Opening envelope (shown only when JavaScript runs) -->
@@ -200,7 +201,7 @@ const waText = encodeURIComponent(`You're invited to the wedding of ${couple} on
         <cite>{w.closingQuote.ref}</cite>
       </blockquote>
       <p class="closing__thanks reveal">Your presence and prayers are the greatest gift.</p>
-      <a class="btn btn--ghost reveal" href={`https://wa.me/?text=${waText}`} target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
+      <a class="btn btn--ghost reveal" id="shareWa" href={waHref} data-msg={shareMsg} data-fallback-url={w.site.url} target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
     </section>
   </main>
 

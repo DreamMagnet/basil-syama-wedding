@@ -109,6 +109,19 @@ test("event cards: details, map and calendar links", async ({ page }) => {
   await expect(page.getByText("Download both events")).toHaveCount(0);
 });
 
+test("WhatsApp share link is valid and carries the invite", async ({ page }) => {
+  await openInvite(page);
+  const href = await page.locator("#shareWa").getAttribute("href");
+  const u = new URL(href);
+  expect(u.hostname).toBe("api.whatsapp.com");
+  expect(u.pathname).toBe("/send");
+  const text = u.searchParams.get("text");
+  expect(text).toContain(`${w.groom} & ${w.bride}`);
+  expect(text).toContain(w.dateDisplay);
+  for (const ev of w.events) expect(text).toContain(ev.venue);
+  expect(text).toMatch(/https:\/\/\S+/);
+});
+
 test("all external links open safely in a new tab", async ({ page }) => {
   await page.goto("/");
   const ext = page.locator('a[href^="http"]');

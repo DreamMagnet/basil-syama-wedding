@@ -98,3 +98,12 @@ if (card) {
   toggle?.addEventListener("click", (e) => set(true, e.detail === 0));
   closeBtn?.addEventListener("click", (e) => set(false, e.detail === 0));
 }
+
+/* WhatsApp share: always share the address the guest is actually on */
+const wa = document.getElementById("shareWa");
+if (wa) {
+  const here = location.protocol === "https:" && !/claude|localhost|127\.0\.0\.1/.test(location.hostname)
+    ? location.origin + "/"
+    : wa.dataset.fallbackUrl;
+  wa.href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(wa.dataset.msg + here);
+}
