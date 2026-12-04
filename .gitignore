@@ -3,3 +3,6 @@ dist/
 .astro/
 .env*
 guests*.json
+test-report/
+test-results/
+fit-screens/

@@ -260,3 +260,12 @@ html:not(.js) .tap-hint { display: none; }
 .card3d .cover { background: linear-gradient(180deg, #fffcf6, #fbf5ea); }
 .card3d .inside { opacity: 0; transition: opacity .4s ease; }
 .card3d.is-open .inside { opacity: 1; }
+
+/* Short screens (phones in landscape): keep the opener button reachable */
+.opener { overflow-y: auto; overscroll-behavior: contain; }
+.envelope { width: min(78vw, 320px, 52dvh); }
+@media (max-height: 520px) {
+  .opener__inner { gap: .7rem; }
+  .opener__names { font-size: clamp(2rem, 7dvh, 2.6rem); }
+  .hero { padding-top: 4.5rem; }
+}

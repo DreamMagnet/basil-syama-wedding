@@ -35,3 +35,17 @@ npm run build    # output in dist/
 - `public/robots.txt` + `noindex` meta: kept out of search engines.
 - No trackers, no ads, fonts self-hosted, no secrets or API keys in the code, no guest data stored.
 - Respects "reduce motion"; works without JavaScript (content still shows).
+
+## Tests and scans
+```bash
+npm run test:install   # once: downloads the test browser
+npm run check          # build + security audit + all tests
+```
+- `tests/invite.spec.mjs`: end-to-end checks (envelope, opening card, names, countdown, event links, no trackers, no-JS, reduced motion) on a small Android, an iPhone and desktop.
+- `tests/fit.spec.mjs`: no sideways scrolling on 10 screen sizes from 320px phones to laptops; screenshots go to `fit-screens/`.
+- `tests/static.spec.mjs`: security headers, no inline scripts, no secrets in the build.
+- GitHub Actions (`.github/workflows/check.yml`) runs all of this plus a **ClamAV virus scan** on every push to `main` or `dev`. Dependabot opens weekly security updates against `dev`.
+
+## Branches
+- `dev`: work in progress (Cloudflare gives it its own preview link).
+- `main`: what guests see. Merge `dev` into `main` when happy.

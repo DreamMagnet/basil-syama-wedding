@@ -1,0 +1,60 @@
+name: Test & scan
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Build, audit and end-to-end tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Dependency security audit
+        run: npm audit --audit-level=low
+      - name: Install browser
+        run: npx playwright install --with-deps chromium
+      - name: End-to-end + screen-size tests
+        run: npm test
+      - name: Upload test report and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: |
+            test-report/
+            fit-screens/
+          retention-days: 14
+
+  virus-scan:
+    name: Virus scan (ClamAV)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && npm run build
+      - name: Install ClamAV and update virus definitions
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clamav
+          sudo systemctl stop clamav-freshclam || true
+          sudo freshclam
+      - name: Scan source, photos, dependencies and built site
+        run: clamscan -r --infected --max-filesize=100M --max-scansize=500M .
