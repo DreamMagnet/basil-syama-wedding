@@ -71,6 +71,6 @@ export const wedding = {
     title: "Basil & Syama · Wedding Invitation",
     description: "Join us as Basil & Syama are united in holy matrimony on 9 January 2027.",
     // Set to your final address once the domain is chosen.
-    url: "https://basilsyama.pages.dev",
+    url: "https://basil-syama-wedding.pages.dev",
   },
 };
