@@ -75,3 +75,25 @@ if (lb) {
   lb.addEventListener("click", close);
   addEventListener("keydown", (e) => e.key === "Escape" && close());
 }
+
+/* Openable hero card */
+const card = document.getElementById("card3d");
+if (card) {
+  const inside = document.getElementById("cardInside");
+  const btn = inside?.querySelector("a");
+  const set = (open) => {
+    card.classList.toggle("is-open", open);
+    card.setAttribute("aria-expanded", String(open));
+    card.setAttribute("aria-label", open ? "Close the invitation card" : "Open the invitation card");
+    inside?.setAttribute("aria-hidden", String(!open));
+    if (btn) btn.tabIndex = open ? 0 : -1;
+  };
+  card.addEventListener("click", (e) => {
+    if (e.target.closest("a")) return; // let the button work
+    set(!card.classList.contains("is-open"));
+  });
+  card.addEventListener("keydown", (e) => {
+    if (e.target !== card) return;
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); card.click(); }
+  });
+}

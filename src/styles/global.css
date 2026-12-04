@@ -233,3 +233,30 @@ h1, h2, h3, p { margin: 0; overflow-wrap: anywhere; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .js .reveal { opacity: 1; transform: none; }
 }
+
+/* Openable hero card */
+.card3d { position: relative; z-index: 1; display: grid; width: min(100%, 560px); perspective: 1800px; cursor: pointer; -webkit-tap-highlight-color: transparent; border-radius: 240px 240px var(--radius) var(--radius); }
+.card3d > .hero__card { grid-area: 1 / 1; width: 100%; }
+.card3d .cover { transform-origin: left center; transform-style: preserve-3d; backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: transform 1.3s cubic-bezier(.6,.05,.25,1), opacity .5s ease .75s, box-shadow 1.3s ease; will-change: transform; z-index: 2; }
+.card3d .inside { z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(180deg, #fffdf8, #fbf3e4); }
+.card3d.is-open .cover { transform: rotateY(-178deg); opacity: 0; pointer-events: none; box-shadow: none; }
+.card3d.is-open .inside { animation: insideIn 1.2s ease .25s both; }
+@keyframes insideIn { from { opacity: .35; transform: scale(.97); } to { opacity: 1; transform: none; } }
+.tap-hint { margin-top: 1.4rem; font-family: var(--sans); font-size: .66rem; letter-spacing: .3em; text-transform: uppercase; color: var(--gold-deep); animation: hint 2.2s ease-in-out infinite; }
+@keyframes hint { 0%,100% { opacity: .45; } 50% { opacity: 1; } }
+html:not(.js) .tap-hint { display: none; }
+.inside__cross { width: 34px; margin: 0 auto 1rem; }
+.inside__names { font-size: clamp(2.4rem, 1.8rem + 3vw, 3.4rem); margin: .6rem 0 .3rem; }
+.inside__names span { font-family: var(--serif); font-style: italic; font-size: .5em; color: var(--gold); }
+.inside__line { font-style: italic; color: var(--muted); max-width: 30ch; margin-inline: auto; }
+.inside__events { list-style: none; padding: 0; margin: .2rem auto 1rem; display: grid; gap: .9rem; text-align: left; max-width: 360px; width: 100%; }
+.inside__events li { display: grid; grid-template-columns: 5.6em minmax(0, 1fr); gap: .8rem; align-items: baseline; padding-bottom: .9rem; border-bottom: 1px solid rgba(176,141,79,.2); }
+.inside__events li:last-child { border-bottom: 0; padding-bottom: 0; }
+.inside__time { font-family: var(--sans); font-size: .8rem; letter-spacing: .08em; color: var(--gold-deep); white-space: nowrap; }
+.inside__ev { font-size: .98rem; line-height: 1.4; color: var(--muted); }
+.inside__ev strong { display: block; font-weight: 500; color: var(--ink); font-size: 1.12rem; }
+.inside__date { font-family: var(--sans); font-size: .72rem; letter-spacing: .26em; text-transform: uppercase; color: var(--muted); margin-bottom: 1.2rem; }
+.inside__btn { position: relative; z-index: 3; }
+.card3d .cover { background: linear-gradient(180deg, #fffcf6, #fbf5ea); }
+.card3d .inside { opacity: 0; transition: opacity .4s ease; }
+.card3d.is-open .inside { opacity: 1; }

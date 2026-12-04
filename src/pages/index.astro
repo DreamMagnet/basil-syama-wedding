@@ -46,7 +46,25 @@ const waText = encodeURIComponent(`You're invited to the wedding of ${couple} on
           <Image src={hero} alt={`${couple}`} widths={[480, 800, 1200, 1800]} sizes="100vw" loading="eager" fetchpriority="high" />
         </div>
       )}
-      <div class={`hero__card ${hero ? "hero__card--photo" : ""}`}>
+      <div class="card3d" id="card3d" role="button" tabindex="0" aria-expanded="false" aria-controls="cardInside" aria-label="Open the invitation card">
+      <div class={`hero__card inside ${hero ? "hero__card--photo" : ""}`} aria-hidden="true" id="cardInside">
+        <O kind="cross" class="inside__cross" />
+        <p class="eyebrow">Together with their families</p>
+        <p class="inside__names script">{w.groom} <span>&amp;</span> {w.bride}</p>
+        <p class="inside__line">request the honour of your presence at their marriage</p>
+        <O kind="divider" />
+        <ul class="inside__events">
+          {w.events.map((ev) => (
+            <li>
+              <span class="inside__time">{ev.time}</span>
+              <span class="inside__ev"><strong>{ev.name}</strong>{ev.venue}</span>
+            </li>
+          ))}
+        </ul>
+        <p class="inside__date">{w.dateDisplay}</p>
+        <a class="btn btn--gold inside__btn" href="#events" tabindex="-1">View Event Details</a>
+      </div>
+      <div class={`hero__card cover ${hero ? "hero__card--photo" : ""}`}>
         <O kind="corner" class="corner tl" /><O kind="corner" class="corner br" />
         <O kind="cross" class="hero__cross reveal" />
         <p class="eyebrow reveal">The Wedding of</p>
@@ -58,6 +76,8 @@ const waText = encodeURIComponent(`You're invited to the wedding of ${couple} on
         <O kind="divider" class="reveal" />
         <p class="hero__date reveal">{w.dateDisplay}</p>
         {w.place && <p class="hero__place reveal">{w.place}</p>}
+        <p class="tap-hint" aria-hidden="true">Tap to open</p>
+      </div>
       </div>
       <a href="#invite" class="scroll-cue" aria-label="Scroll down"><span></span></a>
     </section>
