@@ -76,24 +76,25 @@ if (lb) {
   addEventListener("keydown", (e) => e.key === "Escape" && close());
 }
 
-/* Openable hero card */
+/* Openable hero card: tap anywhere on it, or use the buttons (keyboard / screen readers) */
 const card = document.getElementById("card3d");
 if (card) {
   const inside = document.getElementById("cardInside");
-  const btn = inside?.querySelector("a");
-  const set = (open) => {
+  const toggle = document.getElementById("cardToggle");
+  const closeBtn = document.getElementById("cardClose");
+  const focusables = inside ? [...inside.querySelectorAll("a, button")] : [];
+  const set = (open, fromKeyboard) => {
     card.classList.toggle("is-open", open);
-    card.setAttribute("aria-expanded", String(open));
-    card.setAttribute("aria-label", open ? "Close the invitation card" : "Open the invitation card");
+    toggle?.setAttribute("aria-expanded", String(open));
     inside?.setAttribute("aria-hidden", String(!open));
-    if (btn) btn.tabIndex = open ? 0 : -1;
+    focusables.forEach((el) => (el.tabIndex = open ? 0 : -1));
+    if (fromKeyboard) (open ? focusables[0] : toggle)?.focus({ preventScroll: true });
   };
   card.addEventListener("click", (e) => {
-    if (e.target.closest("a")) return; // let the button work
-    set(!card.classList.contains("is-open"));
+    if (e.target.closest("a")) return; // let "View Event Details" work
+    if (e.target.closest("button")) return; // buttons handle themselves
+    set(!card.classList.contains("is-open"), false);
   });
-  card.addEventListener("keydown", (e) => {
-    if (e.target !== card) return;
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); card.click(); }
-  });
+  toggle?.addEventListener("click", (e) => set(true, e.detail === 0));
+  closeBtn?.addEventListener("click", (e) => set(false, e.detail === 0));
 }

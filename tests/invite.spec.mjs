@@ -36,24 +36,35 @@ test("envelope stays closed after it was opened once in the session", async ({ p
   await expect(page.locator("#opener")).toHaveCount(0);
 });
 
-test("hero card opens and closes", async ({ page }) => {
+test("hero card opens and closes by tapping it", async ({ page }) => {
   await openInvite(page);
   const card = page.locator("#card3d");
-  await expect(card).toHaveAttribute("aria-expanded", "false");
-  await card.click({ position: { x: 40, y: 200 } });
-  await expect(card).toHaveAttribute("aria-expanded", "true");
+  const toggle = page.locator("#cardToggle");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await card.click({ position: { x: 30, y: 160 } });
+  await expect(card).toHaveClass(/is-open/);
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
   await expect(page.locator("#cardInside")).toContainText(w.events[0].name);
-  await page.waitForTimeout(1400);
-  await card.click({ position: { x: 40, y: 200 } });
-  await expect(card).toHaveAttribute("aria-expanded", "false");
+  await page.waitForTimeout(1500);
+  await page.getByRole("button", { name: "Close card" }).click();
+  await expect(card).not.toHaveClass(/is-open/);
 });
 
-test("hero card opens with keyboard", async ({ page, isMobile }) => {
+test("View Event Details inside the card jumps to the events", async ({ page }) => {
+  await openInvite(page);
+  await page.getByRole("button", { name: "Tap to open" }).click();
+  await page.waitForTimeout(1500);
+  await page.getByRole("link", { name: "View Event Details" }).click();
+  await expect(page.locator("#events")).toBeInViewport();
+});
+
+test("hero card works with keyboard", async ({ page, isMobile }) => {
   test.skip(isMobile, "keyboard only on desktop");
   await openInvite(page);
-  await page.locator("#card3d").focus();
+  await page.locator("#cardToggle").focus();
   await page.keyboard.press("Enter");
-  await expect(page.locator("#card3d")).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator("#card3d")).toHaveClass(/is-open/);
+  await expect(page.getByRole("link", { name: "View Event Details" })).toBeFocused();
 });
 
 test("names, date, verse and place are shown", async ({ page }) => {

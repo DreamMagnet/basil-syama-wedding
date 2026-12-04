@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   test:
-    name: Build, audit and end-to-end tests
+    name: Tests on Android, iPhone, iPad and desktop
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -25,9 +25,9 @@ jobs:
         run: npm run build
       - name: Dependency security audit
         run: npm audit --audit-level=low
-      - name: Install browser
-        run: npx playwright install --with-deps chromium
-      - name: End-to-end + screen-size tests
+      - name: Install Chrome (Android) and WebKit (iPhone/iPad Safari) browsers
+        run: npx playwright install --with-deps chromium webkit
+      - name: End-to-end, screen-size, security and accessibility tests (Android + iOS + desktop)
         run: npm test
       - name: Upload test report and screenshots
         if: always()
@@ -58,3 +58,23 @@ jobs:
           sudo freshclam
       - name: Scan source, photos, dependencies and built site
         run: clamscan -r --infected --max-filesize=100M --max-scansize=500M .
+
+  secrets-scan:
+    name: Secret scan (Gitleaks, full history)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Scan every commit for leaked keys and passwords
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest git /repo --verbose --redact
+
+  dependency-cve-scan:
+    name: Dependency CVE scan (OSV)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check every package against the OSV vulnerability database
+        run: docker run --rm -v "$PWD:/src" ghcr.io/google/osv-scanner:latest scan source --recursive /src

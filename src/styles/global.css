@@ -130,7 +130,7 @@ h1, h2, h3, p { margin: 0; overflow-wrap: anywhere; }
 .cd { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.5rem, 2.5vw, 1.25rem); max-width: 560px; margin: 1.6rem auto 1.2rem; }
 .cd div { padding: clamp(.8rem, 3vw, 1.4rem) .25rem; border: 1px solid rgba(176,141,79,.35); border-radius: 14px; background: rgba(255,255,255,.55); }
 .cd span { display: block; font-size: clamp(1.8rem, 1.2rem + 3.5vw, 3rem); line-height: 1; font-variant-numeric: tabular-nums; color: var(--gold-deep); }
-.cd small { display: block; margin-top: .5rem; font-family: var(--sans); font-size: clamp(.58rem, .54rem + .2vw, .7rem); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+.cd small { display: block; margin-top: .5rem; font-family: var(--sans); font-size: clamp(.66rem, .62rem + .2vw, .75rem); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
 .cd__date { letter-spacing: .3em; color: var(--muted); }
 
 /* Story */
@@ -226,7 +226,7 @@ h1, h2, h3, p { margin: 0; overflow-wrap: anywhere; }
 @media (max-width: 380px) {
   .nav nav { gap: .7rem; }
   .nav nav a { letter-spacing: .12em; }
-  .cd small { letter-spacing: .1em; }
+  .cd small { letter-spacing: .06em; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -239,7 +239,7 @@ h1, h2, h3, p { margin: 0; overflow-wrap: anywhere; }
 .card3d > .hero__card { grid-area: 1 / 1; width: 100%; }
 .card3d .cover { transform-origin: left center; transform-style: preserve-3d; backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: transform 1.3s cubic-bezier(.6,.05,.25,1), opacity .5s ease .75s, box-shadow 1.3s ease; will-change: transform; z-index: 2; }
 .card3d .inside { z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(180deg, #fffdf8, #fbf3e4); }
-.card3d.is-open .cover { transform: rotateY(-178deg); opacity: 0; pointer-events: none; box-shadow: none; }
+.card3d.is-open .cover { transform: rotateY(-178deg); opacity: 0; pointer-events: none; box-shadow: none; visibility: hidden; transition: transform 1.3s cubic-bezier(.6,.05,.25,1), opacity .5s ease .75s, box-shadow 1.3s ease, visibility 0s linear 1.3s; }
 .card3d.is-open .inside { animation: insideIn 1.2s ease .25s both; }
 @keyframes insideIn { from { opacity: .35; transform: scale(.97); } to { opacity: 1; transform: none; } }
 .tap-hint { margin-top: 1.4rem; font-family: var(--sans); font-size: .66rem; letter-spacing: .3em; text-transform: uppercase; color: var(--gold-deep); animation: hint 2.2s ease-in-out infinite; }
@@ -269,3 +269,5 @@ html:not(.js) .tap-hint { display: none; }
   .opener__names { font-size: clamp(2rem, 7dvh, 2.6rem); }
   .hero { padding-top: 4.5rem; }
 }
+button.tap-hint { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 1rem; margin-top: .9rem; background: none; border: 0; cursor: pointer; }
+.inside__close { margin-top: .6rem; min-height: 44px; padding: 0 1rem; background: none; border: 0; cursor: pointer; font-family: var(--sans); font-size: .7rem; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); text-decoration: underline; text-underline-offset: 4px; }

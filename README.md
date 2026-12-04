@@ -44,7 +44,9 @@ npm run check          # build + security audit + all tests
 - `tests/invite.spec.mjs`: end-to-end checks (envelope, opening card, names, countdown, event links, no trackers, no-JS, reduced motion) on a small Android, an iPhone and desktop.
 - `tests/fit.spec.mjs`: no sideways scrolling on 10 screen sizes from 320px phones to laptops; screenshots go to `fit-screens/`.
 - `tests/static.spec.mjs`: security headers, no inline scripts, no secrets in the build.
-- GitHub Actions (`.github/workflows/check.yml`) runs all of this plus a **ClamAV virus scan** on every push to `main` or `dev`. Dependabot opens weekly security updates against `dev`.
+- `tests/security.spec.mjs`: real response headers (via `tests/server.mjs`, which applies `_headers` like Cloudflare), zero CSP violations, no framing, no path traversal, no cookies or forms, and a WCAG 2.1 AA accessibility scan.
+- Devices: Android (320px, Pixel 7, Galaxy S24, Galaxy Tab) on Chrome; iPhone SE, 13 mini, 15, 15 Pro Max, landscape and iPad mini on WebKit (Safari engine); desktop Chrome and Safari. Plus a sweep of 21 sizes from a 280px Galaxy Fold to Full HD.
+- GitHub Actions (`.github/workflows/check.yml`) runs all of this plus a **ClamAV virus scan**, a **Gitleaks** secret scan of the whole history and an **OSV** dependency-vulnerability scan on every push to `main` or `dev`. Dependabot opens weekly security updates against `dev`.
 
 ## Branches
 - `dev`: work in progress (Cloudflare gives it its own preview link).

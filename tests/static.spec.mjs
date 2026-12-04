@@ -4,6 +4,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 test.describe("built files", () => {
+  test.beforeEach(({}, info) => test.skip(info.project.name !== "desktop-chrome", "run once"));
 
   test("security headers are configured", () => {
     const h = readFileSync("dist/_headers", "utf8");
