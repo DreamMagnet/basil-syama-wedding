@@ -1,0 +1,201 @@
+---
+import { Image, getImage } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import O from "../components/Ornaments.astro";
+import { wedding as w } from "../config/wedding.js";
+import { googleCalUrl, findImage, galleryImages } from "../lib.js";
+
+const couple = `${w.groom} & ${w.bride}`;
+const hero = findImage("hero");
+const couplePhoto = findImage("couple");
+const gallery = galleryImages();
+const shareImg = findImage("share") ?? hero;
+const og = shareImg ? (await getImage({ src: shareImg, width: 1200, height: 630, fit: "cover", format: "jpeg" })).src : undefined;
+const waText = encodeURIComponent(`You're invited to the wedding of ${couple} on ${w.dateDisplay}. ${w.site.url}`);
+---
+<Base ogImage={og}>
+  <!-- Opening envelope (shown only when JavaScript runs) -->
+  <noscript><style>.opener{display:none!important}</style></noscript>
+  <div class="opener" id="opener" role="dialog" aria-label="Wedding invitation">
+    <div class="opener__inner">
+      <p class="eyebrow">You are invited</p>
+      <div class="envelope" aria-hidden="true">
+        <div class="envelope__flap"></div>
+        <div class="envelope__body"></div>
+        <div class="seal"><span>{w.groom[0]}<i>&amp;</i>{w.bride[0]}</span></div>
+      </div>
+      <p class="opener__names script">{couple}</p>
+      <button class="btn btn--gold" id="openBtn" type="button">Open Invitation</button>
+    </div>
+  </div>
+
+  <header class="nav" id="nav">
+    <a href="#top" class="nav__mono">{w.monogram}</a>
+    <nav aria-label="Sections">
+      <a href="#events">Events</a>
+      {gallery.length > 0 && <a href="#gallery">Gallery</a>}
+      {w.rsvpUrl && <a href="#rsvp">RSVP</a>}
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero" aria-label="Invitation">
+      {hero && (
+        <div class="hero__photo">
+          <Image src={hero} alt={`${couple}`} widths={[480, 800, 1200, 1800]} sizes="100vw" loading="eager" fetchpriority="high" />
+        </div>
+      )}
+      <div class={`hero__card ${hero ? "hero__card--photo" : ""}`}>
+        <O kind="corner" class="corner tl" /><O kind="corner" class="corner br" />
+        <O kind="cross" class="hero__cross reveal" />
+        <p class="eyebrow reveal">The Wedding of</p>
+        <h1 class="names reveal">
+          <span class="script">{w.groom}</span>
+          <span class="amp">&amp;</span>
+          <span class="script">{w.bride}</span>
+        </h1>
+        <O kind="divider" class="reveal" />
+        <p class="hero__date reveal">{w.dateDisplay}</p>
+        <p class="hero__place reveal">Pattimattom, Kerala</p>
+      </div>
+      <a href="#invite" class="scroll-cue" aria-label="Scroll down"><span></span></a>
+    </section>
+
+    <!-- VERSE + INVITATION -->
+    <section class="invite section" id="invite">
+      <blockquote class="verse reveal">
+        <p>“{w.verse.text}”</p>
+        <cite>{w.verse.ref}</cite>
+      </blockquote>
+      <O kind="divider" class="reveal" />
+      <p class="invite__line reveal">{w.invitationLine}</p>
+      <div class="parents reveal">
+        <div>
+          <p class="script parents__name">{w.groom}</p>
+          {w.groomParents && <p class="muted">{w.groomParents}</p>}
+        </div>
+        <span class="parents__amp">&amp;</span>
+        <div>
+          <p class="script parents__name">{w.bride}</p>
+          {w.brideParents && <p class="muted">{w.brideParents}</p>}
+        </div>
+      </div>
+    </section>
+
+    <!-- COUNTDOWN -->
+    <section class="countdown section section--tint" aria-labelledby="cd-title">
+      <p class="eyebrow reveal" id="cd-title">Counting down to forever</p>
+      <div class="cd reveal" id="countdown" data-target={w.dateISO}>
+        <div><span data-u="d">--</span><small>Days</small></div>
+        <div><span data-u="h">--</span><small>Hours</small></div>
+        <div><span data-u="m">--</span><small>Minutes</small></div>
+        <div><span data-u="s">--</span><small>Seconds</small></div>
+      </div>
+      <p class="cd__date reveal">{w.dateShort}</p>
+    </section>
+
+    {(w.story || couplePhoto) && (
+      <section class="story section">
+        <p class="eyebrow reveal">Our Story</p>
+        {couplePhoto && (
+          <div class="story__photo reveal">
+            <Image src={couplePhoto} alt={couple} widths={[400, 700, 1000]} sizes="(max-width: 640px) 90vw, 480px" />
+          </div>
+        )}
+        {w.story && <p class="story__text reveal">{w.story}</p>}
+      </section>
+    )}
+
+    <!-- EVENTS -->
+    <section class="events section" id="events" aria-labelledby="ev-title">
+      <p class="eyebrow reveal">Join us</p>
+      <h2 class="h2 reveal" id="ev-title">Wedding Events</h2>
+      <O kind="divider" class="reveal" />
+      <div class="events__grid">
+        {w.events.map((ev) => (
+          <article class="event reveal">
+            <O kind={ev.icon} class="event__icon" />
+            <h3 class="event__name">{ev.name}</h3>
+            <p class="event__sub">{ev.subtitle}</p>
+            <dl class="event__meta">
+              <div><dt>Date</dt><dd>{ev.date}</dd></div>
+              <div><dt>Time</dt><dd>{ev.time}</dd></div>
+              <div><dt>Venue</dt><dd><strong>{ev.venue}</strong><br />{ev.address}</dd></div>
+            </dl>
+            <div class="event__actions">
+              <a class="btn btn--gold" href={ev.mapUrl} target="_blank" rel="noopener noreferrer">View on Map</a>
+              <a class="btn btn--ghost" href={googleCalUrl(ev, couple)} target="_blank" rel="noopener noreferrer">Add to Calendar</a>
+            </div>
+          </article>
+        ))}
+      </div>
+      <p class="events__ics reveal"><a href="/wedding.ics" download>Download both events for Apple / Outlook calendar</a></p>
+    </section>
+
+    {gallery.length > 0 && (
+      <section class="gallery section section--tint" id="gallery" aria-labelledby="gal-title">
+        <p class="eyebrow reveal">Cherished moments</p>
+        <h2 class="h2 reveal" id="gal-title">Gallery</h2>
+        <div class="gallery__grid">
+          {gallery.map((img, i) => (
+            <a class="gallery__item reveal" href={img.src} data-full>
+              <Image src={img} alt={`${couple} photo ${i + 1}`} widths={[320, 640, 960]} sizes="(max-width: 640px) 50vw, 320px" />
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {w.rsvpUrl && (
+      <section class="rsvp section" id="rsvp">
+        <p class="eyebrow reveal">Kindly reply</p>
+        <h2 class="h2 reveal">RSVP</h2>
+        {w.rsvpBy && <p class="muted reveal">Please let us know by {w.rsvpBy}</p>}
+        <a class="btn btn--gold reveal" href={w.rsvpUrl} target="_blank" rel="noopener noreferrer">Respond Now</a>
+      </section>
+    )}
+
+    {w.contacts.length > 0 && (
+      <section class="contact section section--tint">
+        <p class="eyebrow reveal">For any help</p>
+        <div class="contact__grid">
+          {w.contacts.map((c) => (
+            <div class="contact__card reveal">
+              <p class="contact__name">{c.name}</p>
+              <p class="muted">{c.role}</p>
+              <a class="btn btn--ghost" href={`tel:${c.phone.replace(/\s/g, "")}`}>Call</a>
+              <a class="btn btn--ghost" href={`https://wa.me/${c.phone.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <!-- CLOSING -->
+    <section class="closing section">
+      <O kind="cross" class="closing__cross reveal" />
+      <blockquote class="verse reveal">
+        <p>“{w.closingQuote.text}”</p>
+        <cite>{w.closingQuote.ref}</cite>
+      </blockquote>
+      <p class="closing__thanks reveal">Your presence and prayers are the greatest gift.</p>
+      <a class="btn btn--ghost reveal" href={`https://wa.me/?text=${waText}`} target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p class="script footer__names">{couple}</p>
+    <p class="footer__date">{w.dateShort}</p>
+    {w.withLoveFrom && <p class="muted">With love from {w.withLoveFrom}</p>}
+  </footer>
+
+  <div class="lightbox" id="lightbox" hidden>
+    <button type="button" class="lightbox__close" aria-label="Close photo">×</button>
+    <img alt="" />
+  </div>
+
+  <script>
+    import "../scripts/main.js";
+  </script>
+</Base>

@@ -1,0 +1,54 @@
+---
+// Reusable SVG ornaments. Usage: <Ornaments kind="divider" />
+const { kind = "divider", class: cls = "" } = Astro.props;
+---
+{kind === "cross" && (
+  <svg class={`orn orn-cross ${cls}`} viewBox="0 0 60 80" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M30 6v52M14 24h32" />
+      <circle cx="30" cy="5" r="2.6" /><circle cx="25.5" cy="8" r="2" /><circle cx="34.5" cy="8" r="2" />
+      <circle cx="12" cy="24" r="2.6" /><circle cx="15" cy="19.5" r="2" /><circle cx="15" cy="28.5" r="2" />
+      <circle cx="48" cy="24" r="2.6" /><circle cx="45" cy="19.5" r="2" /><circle cx="45" cy="28.5" r="2" />
+      <path d="M30 58c-6 0-12 4-16 10 6-1 11-3 16-8 5 5 10 7 16 8-4-6-10-10-16-10z" />
+      <path d="M30 60v14M22 74h16" />
+    </g>
+  </svg>
+)}
+{kind === "divider" && (
+  <svg class={`orn orn-divider ${cls}`} viewBox="0 0 240 24" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round">
+      <path d="M8 12h86M146 12h86" />
+      <path d="M120 3c4 4 4 14 0 18-4-4-4-14 0-18zM111 12c4-4 14-4 18 0-4 4-14 4-18 0z" />
+      <circle cx="100" cy="12" r="1.6" fill="currentColor" /><circle cx="140" cy="12" r="1.6" fill="currentColor" />
+    </g>
+  </svg>
+)}
+{kind === "corner" && (
+  <svg class={`orn orn-corner ${cls}`} viewBox="0 0 160 160" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round">
+      <path d="M6 154C20 96 58 50 150 8" />
+      <path d="M40 98c-14-4-22-16-20-30 12 4 20 16 20 30zM40 98c4-14 16-22 30-20-4 12-16 20-30 20z" />
+      <path d="M76 58c-12-6-16-20-12-32 10 6 16 20 12 32zM76 58c6-12 20-16 32-12-6 10-20 16-32 12z" />
+      <path d="M112 30c-8-6-10-16-6-24 8 4 10 16 6 24z" />
+      <circle cx="22" cy="128" r="6" /><circle cx="22" cy="128" r="2" fill="currentColor" />
+      <circle cx="58" cy="80" r="4" /><circle cx="96" cy="44" r="3" />
+      <circle cx="132" cy="18" r="2.4" fill="currentColor" />
+    </g>
+  </svg>
+)}
+{kind === "church" && (
+  <svg class={`orn orn-icon ${cls}`} viewBox="0 0 48 48" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M24 3v8M20.5 6.5h7M24 11l-8 9v24h16V20zM16 26H8v18h8M32 26h8v18h-8" />
+      <path d="M21 44v-7a3 3 0 0 1 6 0v7M24 24.5v.1" />
+    </g>
+  </svg>
+)}
+{kind === "rings" && (
+  <svg class={`orn orn-icon ${cls}`} viewBox="0 0 48 48" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width="1.4">
+      <circle cx="18" cy="29" r="11" /><circle cx="30" cy="29" r="11" />
+      <path d="M15 12l3-5 3 5-3 4z" stroke-linejoin="round" />
+    </g>
+  </svg>
+)}
