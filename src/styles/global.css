@@ -148,7 +148,7 @@ h1, h2, h3, p, figure, blockquote { margin: 0; overflow-wrap: anywhere; }
 .names__n { font-size: clamp(3.6rem, 2.2rem + 7.5vw, 7rem); letter-spacing: .01em; }
 .names .title { font-size: .3em; vertical-align: 1.5em; margin-right: .2em; }
 .names__amp { font-family: var(--script); font-size: clamp(2rem, 1.5rem + 2.5vw, 3.2rem); color: var(--accent-soft); margin: .25em 0 .1em; line-height: 1; }
-.hero__rule, .event__rule { display: flex; align-items: center; gap: .8rem; margin: 1rem auto .6rem; }
+.hero__rule, .event__rule { display: flex; align-items: center; justify-content: center; gap: .8rem; margin: 1rem auto .6rem; }
 .hero__rule span, .event__rule span { width: clamp(40px, 12vw, 80px); height: 1px; background: currentColor; opacity: .55; }
 .hero__rule .orn { width: 18px; color: inherit; }
 .hero__date { font-family: var(--sans); font-weight: 400; font-size: clamp(.85rem, .8rem + .3vw, 1rem); letter-spacing: .28em; text-transform: uppercase; }
