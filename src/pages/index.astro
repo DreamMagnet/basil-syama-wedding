@@ -3,29 +3,18 @@ import { getImage } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import O from "../components/Ornaments.astro";
 import { wedding as w } from "../config/wedding.js";
-import { googleCalUrl, findImage, galleryImages, picture } from "../lib.js";
+import { googleCalUrl, findImage, photo, galleryPhotos, picture } from "../lib.js";
 
-const ph = w.placeholders ?? {};
 const couple = `${w.groom} & ${w.brideName}`;
 
 // Real photos in src/assets/images win; otherwise the free placeholders are used.
-const hero = await picture(findImage("hero"), ph.hero);
-const couplePhoto = await picture(findImage("couple"), ph.couple, [400, 700, 1000]);
-const quotePhoto = await picture(findImage("quote"), ph.quote, [800, 1400, 2000]);
-const localGallery = galleryImages();
-const gallery = (
-  await Promise.all(
-    localGallery.length
-      ? localGallery.map((img) => picture(img, undefined, [360, 640, 960]))
-      : (ph.gallery ?? []).map((id) => picture(undefined, id, [360, 640, 960]))
-  )
-).filter(Boolean);
+const hero = await picture(photo("hero"));
+const couplePhoto = await picture(photo("couple"), [400, 700, 1000]);
+const quotePhoto = await picture(photo("quote"), [800, 1400, 2000]);
+const gallery = await Promise.all(galleryPhotos().map((img) => picture(img, [360, 640, 960])));
 
-const shareSrc = findImage("share") ?? findImage("hero") ?? hero?.source;
-let og;
-try {
-  og = shareSrc ? (await getImage({ src: shareSrc, ...(typeof shareSrc === "string" ? { inferSize: true } : {}), width: 1200, height: 630, fit: "cover", format: "jpeg" })).src : undefined;
-} catch {}
+const shareSrc = findImage("share") ?? photo("hero");
+const og = shareSrc ? (await getImage({ src: shareSrc, width: 1200, height: 630, fit: "cover", format: "jpeg" })).src : undefined;
 
 const shareMsg = `You're invited to the wedding of ${couple} 💍\n${w.dateDisplay}\n${w.events.map((e) => `${e.time}: ${e.name}, ${e.venue}`).join("\n")}\n\nView the invitation: `;
 const waHref = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareMsg + w.site.url)}`;

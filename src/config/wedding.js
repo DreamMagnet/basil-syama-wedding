@@ -64,10 +64,11 @@ export const wedding = {
   },
 
   // Photos. Until real photos are added, free placeholder photos from Unsplash
-  // (https://unsplash.com/license) are used: these are Unsplash photo ids.
+  // (https://unsplash.com/license) are used. These are their Unsplash ids; copies
+  // are saved in src/assets/images/placeholders by `npm run placeholders`.
   // To use your own photo, drop a file into src/assets/images with the matching
   // name (hero.jpg, couple.jpg, quote.jpg, gallery/01.jpg …): a real file always
-  // wins over the placeholder. Set a value to "" (or the list to []) for no placeholder.
+  // wins over the placeholder.
   placeholders: {
     hero: "photo-1715285978388-312252ee23de",
     couple: "photo-1715285977526-5574f70b0d3d",

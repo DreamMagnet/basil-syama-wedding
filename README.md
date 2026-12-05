@@ -7,7 +7,7 @@ Everything (names, events, verses, RSVP, contacts) is in **`src/config/wedding.j
 Leave a value empty (`""` or `[]`) to hide that section.
 
 ## Add photos
-Until real photos are added, the site uses **free placeholder photos from Unsplash** ([licence](https://unsplash.com/license): free to use, no permission needed). They are listed by id under `placeholders` in `src/config/wedding.js`, downloaded at build time and served from this site, so guests never load anything from another website.
+Until real photos are added, the site uses **free placeholder photos from Unsplash** ([licence](https://unsplash.com/license): free to use, no permission needed). Their ids are listed under `placeholders` in `src/config/wedding.js`; copies live in `src/assets/images/placeholders/` (re-download them with `npm run placeholders` after changing the ids).
 
 To use your own photos, drop them into `src/assets/images/` (JPG/PNG/WebP, the bigger the better; they are resized and compressed automatically, and GPS data is not copied). **A real photo always replaces the placeholder:**
 
@@ -19,7 +19,7 @@ To use your own photos, drop them into `src/assets/images/` (JPG/PNG/WebP, the b
 | `share.jpg` | WhatsApp link preview (falls back to hero) |
 | `gallery/01.jpg`, `gallery/02.jpg` … | Gallery, in file-name order (any shape; it lays out like a mosaic). Adding even one replaces all placeholder gallery photos |
 
-To show no photo at all in a place, set its placeholder to `""` (or the gallery list to `[]`). If a placeholder cannot be downloaded during a build, that section simply shows without it.
+When every real photo is in, delete the `src/assets/images/placeholders/` folder.
 
 ## Run locally
 ```bash
