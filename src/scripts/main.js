@@ -67,42 +67,166 @@ if (cd) {
   tick();
 }
 
-/* Gallery lightbox: tap a photo, then arrows, swipe or keys to move */
+/* Gallery viewer: soft blurred pop-up, swipe sideways to move, swipe down to close,
+   double-tap to send love, and Save / Instagram Story / WhatsApp Status buttons. */
 const lb = document.getElementById("lightbox");
 if (lb) {
-  const img = lb.querySelector("img");
   const items = [...document.querySelectorAll("[data-full]")];
-  let at = 0, opener = null, x0 = null;
-  const show = (i) => {
-    at = (i + items.length) % items.length;
-    img.src = items[at].getAttribute("href");
-    img.alt = items[at].querySelector("img")?.alt ?? "";
+  const img = lb.querySelector(".lb__img");
+  const bg = lb.querySelector(".lb__bg");
+  const fig = lb.querySelector(".lb__fig");
+  const count = lb.querySelector(".lb__count");
+  const likeBtn = lb.querySelector('[data-act="like"]');
+  const burst = lb.querySelector(".lb__burst");
+  const stories = new Map(); // index -> Promise<File>, made ahead so sharing is instant
+  let at = 0, opener = null, busy = false;
+
+  const store = (() => { try { return JSON.parse(localStorage.getItem("liked") || "[]"); } catch { return []; } })();
+  const liked = new Set(store);
+  const saveLikes = () => { try { localStorage.setItem("liked", JSON.stringify([...liked])); } catch {} };
+  const paintLikes = () => {
+    items.forEach((a, i) => a.classList.toggle("is-liked", liked.has(i)));
+    likeBtn?.setAttribute("aria-pressed", String(liked.has(at)));
   };
-  const close = () => { if (lb.hidden) return; lb.hidden = true; img.src = ""; root.classList.remove("locked"); opener?.focus({ preventScroll: true }); };
-  items.forEach((a, i) =>
-    a.addEventListener("click", (e) => {
-      e.preventDefault();
-      opener = a; show(i);
-      lb.hidden = false; root.classList.add("locked");
-      lb.querySelector(".lightbox__close").focus({ preventScroll: true });
-    })
-  );
-  lb.querySelector(".lightbox__close").addEventListener("click", close);
-  lb.querySelector(".lightbox__prev").addEventListener("click", (e) => { e.stopPropagation(); show(at - 1); });
-  lb.querySelector(".lightbox__next").addEventListener("click", (e) => { e.stopPropagation(); show(at + 1); });
-  lb.addEventListener("click", (e) => e.target === lb && close());
-  lb.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
-  lb.addEventListener("touchend", (e) => {
-    if (x0 === null) return;
-    const dx = e.changedTouches[0].clientX - x0; x0 = null;
-    if (Math.abs(dx) > 50) show(at + (dx < 0 ? 1 : -1));
+
+  const story = (i) => {
+    if (!stories.has(i)) stories.set(i, import("./share.js").then((m) => m.storyFrame(items[i].getAttribute("href"))).catch((e) => { stories.delete(i); throw e; }));
+    return stories.get(i);
+  };
+
+  const show = (i, dir = 0) => {
+    at = (i + items.length) % items.length;
+    const src = items[at].getAttribute("href");
+    img.classList.remove("is-in", "from-left", "from-right");
+    if (dir) img.classList.add(dir > 0 ? "from-right" : "from-left");
+    img.src = src; bg.src = src;
+    img.alt = items[at].querySelector("img")?.alt ?? "";
+    count.textContent = `${at + 1} / ${items.length}`;
+    requestAnimationFrame(() => requestAnimationFrame(() => img.classList.add("is-in")));
+    paintLikes();
+    story(at).catch(() => {});
+  };
+
+  const open = (i, from) => {
+    opener = from;
+    lb.hidden = false; root.classList.add("locked");
+    show(i);
+    requestAnimationFrame(() => lb.classList.add("is-open"));
+    lb.querySelector(".lb__close").focus({ preventScroll: true });
+  };
+  const close = () => {
+    if (lb.hidden) return;
+    lb.classList.remove("is-open");
+    root.classList.remove("locked");
+    setTimeout(() => { lb.hidden = true; img.src = ""; bg.src = ""; fig.style.transform = ""; lb.style.removeProperty("--drag"); }, reduce ? 0 : 320);
+    opener?.focus({ preventScroll: true });
+  };
+
+  const love = () => {
+    liked.add(at); saveLikes(); paintLikes();
+    burst.classList.remove("go"); void burst.offsetWidth; burst.classList.add("go");
+  };
+
+  items.forEach((a, i) => a.addEventListener("click", (e) => { e.preventDefault(); open(i, a); }));
+  lb.querySelector(".lb__close").addEventListener("click", close);
+  lb.querySelector(".lb__prev").addEventListener("click", () => show(at - 1, -1));
+  lb.querySelector(".lb__next").addEventListener("click", () => show(at + 1, 1));
+  lb.addEventListener("click", (e) => (e.target === lb || e.target.classList.contains("lb__stage")) && close());
+  img.addEventListener("dblclick", love);
+  likeBtn?.addEventListener("click", () => {
+    if (liked.has(at)) { liked.delete(at); saveLikes(); paintLikes(); } else love();
   });
+
+  // Touch: swipe sideways = next/previous, swipe down = close, double-tap = love
+  let x0 = 0, y0 = 0, dx = 0, dy = 0, tracking = false, lastTap = 0;
+  fig.addEventListener("touchstart", (e) => {
+    if (e.touches.length > 1) return;
+    tracking = true; dx = dy = 0;
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+    fig.style.transition = "none";
+  }, { passive: true });
+  fig.addEventListener("touchmove", (e) => {
+    if (!tracking || e.touches.length > 1) return;
+    dx = e.touches[0].clientX - x0; dy = e.touches[0].clientY - y0;
+    if (dy > 0 && Math.abs(dy) > Math.abs(dx)) {
+      fig.style.transform = `translateY(${dy}px) scale(${Math.max(0.85, 1 - dy / 1500)})`;
+      lb.style.setProperty("--drag", String(Math.min(1, dy / 300)));
+    } else {
+      fig.style.transform = `translateX(${dx}px)`;
+    }
+  }, { passive: true });
+  fig.addEventListener("touchend", () => {
+    if (!tracking) return;
+    tracking = false;
+    fig.style.transition = ""; fig.style.transform = ""; lb.style.removeProperty("--drag");
+    if (dy > 110 && Math.abs(dy) > Math.abs(dx)) return close();
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) return show(at + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+    if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
+      const now = Date.now();
+      if (now - lastTap < 320) { love(); lastTap = 0; } else lastTap = now;
+    }
+  });
+
   addEventListener("keydown", (e) => {
     if (lb.hidden) return;
     if (e.key === "Escape") close();
-    if (e.key === "ArrowRight") show(at + 1);
-    if (e.key === "ArrowLeft") show(at - 1);
+    if (e.key === "ArrowRight") show(at + 1, 1);
+    if (e.key === "ArrowLeft") show(at - 1, -1);
   });
+
+  // Save / Instagram Story / WhatsApp Status
+  const hints = {
+    insta: "Saved. Open Instagram, tap + then Story, and pick this photo.",
+    wa: "Saved. Open WhatsApp, go to Updates, tap + on Status and pick this photo.",
+  };
+  lb.querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", async () => {
+    const act = b.dataset.act;
+    if (act === "like" || busy) return;
+    busy = true; b.classList.add("is-busy");
+    try {
+      const m = await import("./share.js");
+      if (act === "save") {
+        const n = String(at + 1).padStart(2, "0");
+        m.download(await m.photoFile(items[at].getAttribute("href"), `${m.info().slug}-${n}.jpg`));
+        m.toast("Photo saved.");
+      } else {
+        const res = await m.shareFile(await story(at));
+        if (res === "saved") m.toast(hints[act]);
+      }
+    } catch {
+      (await import("./share.js")).toast("Sorry, that didn't work. Please try again.");
+    } finally {
+      busy = false; b.classList.remove("is-busy");
+    }
+  }));
+  paintLikes();
+}
+
+/* Save the Date card: live days count, share to story or save */
+const std = document.getElementById("saveDate");
+if (std) {
+  let file;
+  const make = () => (file ??= import("./share.js").then((m) => m.saveTheDate()).catch((e) => { file = undefined; throw e; }));
+  import("./share.js").then((m) => {
+    const [n, label] = m.daysText(m.info().target);
+    std.querySelector(".std__n").textContent = n;
+    std.querySelector(".std__l").textContent = label;
+  });
+  if ("IntersectionObserver" in window) {
+    const io2 = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { make().catch(() => {}); io2.disconnect(); } }, { rootMargin: "300px" });
+    io2.observe(std);
+  }
+  std.querySelectorAll("[data-std]").forEach((b) => b.addEventListener("click", async () => {
+    b.classList.add("is-busy");
+    try {
+      const m = await import("./share.js");
+      const f = await make();
+      if (b.dataset.std === "save") { m.download(f); m.toast("Save the Date card saved."); }
+      else if ((await m.shareFile(f)) === "saved") m.toast("Saved. Add it to your Instagram or WhatsApp story from your photos.");
+    } catch {
+      (await import("./share.js")).toast("Sorry, that didn't work. Please try again.");
+    } finally { b.classList.remove("is-busy"); }
+  }));
 }
 
 /* WhatsApp share: always share the address the guest is actually on */

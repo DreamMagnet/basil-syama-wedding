@@ -107,6 +107,25 @@ const bgStyle = (p) => (p ? `background-image: url(${p.full})` : undefined);
         <div><span data-u="s">--</span><small>Seconds</small></div>
       </div>
       <p class="cd__date reveal">{w.dateShort}</p>
+
+      <div class="std reveal" id="saveDate">
+        <div class="std__card" style={hero ? `background-image: url(${hero.src})` : undefined} aria-hidden="true">
+          <p class="std__eyebrow">We're getting married</p>
+          <p class="std__script">Save the Date</p>
+          <p class="std__names">{w.groom}<span>&amp;</span>{w.brideTitle && <small class="title">{w.brideTitle}</small>}{w.brideTitle ? " " : ""}{w.bride}</p>
+          <p class="std__date">{w.dateShort}</p>
+          <p class="std__pill"><b class="std__n">--</b> <span class="std__l">days to go</span></p>
+        </div>
+        <div class="std__text">
+          <h3 class="std__title">Share the countdown</h3>
+          <p class="muted">Put our Save the Date card on your Instagram or WhatsApp story, and count down to {w.dateDisplay.replace(/^\w+, /, "")} with us.</p>
+          <div class="std__actions">
+            <button type="button" class="btn btn--solid" data-std="share">Share to Story</button>
+            <button type="button" class="btn btn--ghost" data-std="save">Save Card</button>
+          </div>
+          {w.hashtag && <p class="std__tag">{w.hashtag}</p>}
+        </div>
+      </div>
     </section>
 
     <!-- OUR STORY -->
@@ -219,12 +238,48 @@ const bgStyle = (p) => (p ? `background-image: url(${p.full})` : undefined);
     {w.withLoveFrom && <p class="footer__love">With love from {w.withLoveFrom}</p>}
   </footer>
 
-  <div class="lightbox" id="lightbox" hidden role="dialog" aria-label="Photo viewer">
-    <button type="button" class="lightbox__btn lightbox__close" aria-label="Close photo">×</button>
-    <button type="button" class="lightbox__btn lightbox__prev" aria-label="Previous photo">‹</button>
-    <img alt="" />
-    <button type="button" class="lightbox__btn lightbox__next" aria-label="Next photo">›</button>
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
+    <img class="lb__bg" alt="" aria-hidden="true" />
+    <div class="lb__top">
+      <span class="lb__count" aria-live="polite"></span>
+      {w.hashtag && <span class="lb__tag">{w.hashtag}</span>}
+      <button type="button" class="lb__icon lb__close" aria-label="Close photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+    </div>
+    <div class="lb__stage">
+      <button type="button" class="lb__icon lb__prev" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+      <figure class="lb__fig">
+        <img class="lb__img" alt="" />
+        <svg class="lb__burst" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 20.5S2 14.2 2 7.6C2 4.5 4.4 2 7.3 2c2 0 3.7 1.1 4.7 2.8C13 3.1 14.7 2 16.7 2 19.6 2 22 4.5 22 7.6c0 6.6-10 12.9-10 12.9z" /></svg>
+      </figure>
+      <button type="button" class="lb__icon lb__next" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+    </div>
+    <div class="lb__actions">
+      <button type="button" class="lb__act lb__like" data-act="like" aria-pressed="false">
+        <svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 20.5S2 14.2 2 7.6C2 4.5 4.4 2 7.3 2c2 0 3.7 1.1 4.7 2.8C13 3.1 14.7 2 16.7 2 19.6 2 22 4.5 22 7.6c0 6.6-10 12.9-10 12.9z" /></svg>
+        <span>Love</span>
+      </button>
+      <button type="button" class="lb__act" data-act="save">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14" /></svg>
+        <span>Save</span>
+      </button>
+      <button type="button" class="lb__act" data-act="insta">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17" cy="7" r=".6" /></svg>
+        <span>Instagram Story</span>
+      </button>
+      <button type="button" class="lb__act" data-act="wa">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l1.2-3.6A8 8 0 1 1 8.4 18.6z" /><path d="M9.3 9.2c.3 2.4 2.2 4.3 4.6 4.8l1-1.1 1.6.8-.4 1.5c-3.6.2-7.2-3-7.4-6.6l1.5-.5.7 1.6z" /></svg>
+        <span>WhatsApp Status</span>
+      </button>
+    </div>
+    <p class="lb__hint">Double-tap a photo to send love</p>
   </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div id="shareData" hidden
+    data-groom={w.groom} data-bride={w.bride} data-bride-title={w.brideTitle}
+    data-date-short={w.dateShort} data-date-display={w.dateDisplay} data-place={w.place}
+    data-hashtag={w.hashtag} data-hero={hero?.full} data-target={w.dateISO}
+    data-slug={`${w.groom}-${w.bride}`.toLowerCase().replace(/[^a-z0-9]+/g, "-")}></div>
 
   <script>
     import "../scripts/main.js";

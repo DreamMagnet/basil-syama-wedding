@@ -10,6 +10,7 @@ export const wedding = {
   // Full names as shown on the invitation
   get brideName() { return [this.brideTitle, this.bride].filter(Boolean).join(" "); },
   monogram: "B & S",
+  hashtag: "#BasilWedsSyama", // shown in the photo viewer and on shared story images
 
   // Shown under the names. Fill in parents later, e.g. "Son of Mr. & Mrs. ..."
   groomParents: "",

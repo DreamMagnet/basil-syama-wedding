@@ -7,4 +7,5 @@ export default defineConfig({
   build: { inlineStylesheets: "never", assets: "assets" },
   vite: { build: { assetsInlineLimit: 0 } },
   image: { layout: "constrained" },
+  devToolbar: { enabled: false },
 });
