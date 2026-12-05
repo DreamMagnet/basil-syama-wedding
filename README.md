@@ -1,20 +1,25 @@
 # Basil & Syama · Wedding Invitation (Plan A)
 
-A fast, mobile-first wedding invitation site built with [Astro](https://astro.build), hosted free on Cloudflare Pages.
+A fast, mobile-first wedding invitation site (v2 design) built with [Astro](https://astro.build), hosted free on Cloudflare Pages.
 
 ## Edit the details
 Everything (names, events, verses, RSVP, contacts) is in **`src/config/wedding.js`**.
 Leave a value empty (`""` or `[]`) to hide that section.
 
 ## Add photos
-Drop photos into `src/assets/images/` (JPG/PNG/WebP, the bigger the better; they are resized and compressed automatically, and GPS data is not copied):
+Until real photos are added, the site uses **free placeholder photos from Unsplash** ([licence](https://unsplash.com/license): free to use, no permission needed). They are listed by id under `placeholders` in `src/config/wedding.js`, downloaded at build time and served from this site, so guests never load anything from another website.
+
+To use your own photos, drop them into `src/assets/images/` (JPG/PNG/WebP, the bigger the better; they are resized and compressed automatically, and GPS data is not copied). **A real photo always replaces the placeholder:**
 
 | File | Used for |
 |---|---|
-| `hero.jpg` | Background of the first screen (portrait works best) |
-| `couple.jpg` | "Our Story" photo (shows the section) |
+| `hero.jpg` | Full-screen photo behind the names (landscape works best; the middle is kept on phones) |
+| `couple.jpg` | "Our Story" photo (portrait, 4:5) |
+| `quote.jpg` | Background of the Bible-verse banner near the end |
 | `share.jpg` | WhatsApp link preview (falls back to hero) |
-| `gallery/01.jpg`, `gallery/02.jpg` … | Gallery (shows the section), in file-name order |
+| `gallery/01.jpg`, `gallery/02.jpg` … | Gallery, in file-name order (any shape; it lays out like a mosaic). Adding even one replaces all placeholder gallery photos |
+
+To show no photo at all in a place, set its placeholder to `""` (or the gallery list to `[]`). If a placeholder cannot be downloaded during a build, that section simply shows without it.
 
 ## Run locally
 ```bash
@@ -49,5 +54,6 @@ npm run check          # build + security audit + all tests
 - GitHub Actions (`.github/workflows/check.yml`) runs all of this plus a **ClamAV virus scan**, a **Gitleaks** secret scan of the whole history and an **OSV** dependency-vulnerability scan on every push to `main` or `dev`. Dependabot opens weekly security updates against `dev`.
 
 ## Branches
+- `v2`: the new design (full-photo hero, story, gallery mosaic, verse banner). Merge into `main` when happy.
 - `dev`: work in progress (Cloudflare gives it its own preview link).
 - `main`: what guests see. Merge `dev` into `main` when happy.

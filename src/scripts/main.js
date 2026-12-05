@@ -33,11 +33,19 @@ if (reduce || !("IntersectionObserver" in window)) {
   els.forEach((el) => io.observe(el));
 }
 
-/* Nav background after scrolling */
+/* Nav: solid after scrolling past the top; menu button on small screens */
 const nav = document.getElementById("nav");
+const navToggle = document.getElementById("navToggle");
 const onScroll = () => nav?.classList.toggle("nav--solid", scrollY > 40);
 addEventListener("scroll", onScroll, { passive: true });
 onScroll();
+const setMenu = (open) => {
+  nav?.classList.toggle("nav--menu", open);
+  navToggle?.setAttribute("aria-expanded", String(open));
+};
+navToggle?.addEventListener("click", () => setMenu(!nav.classList.contains("nav--menu")));
+nav?.querySelectorAll(".nav__links a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
+addEventListener("keydown", (e) => e.key === "Escape" && setMenu(false));
 
 /* Countdown */
 const cd = document.getElementById("countdown");
@@ -59,44 +67,42 @@ if (cd) {
   tick();
 }
 
-/* Gallery lightbox */
+/* Gallery lightbox: tap a photo, then arrows, swipe or keys to move */
 const lb = document.getElementById("lightbox");
 if (lb) {
   const img = lb.querySelector("img");
-  const close = () => { lb.hidden = true; img.src = ""; };
-  document.querySelectorAll("[data-full]").forEach((a) =>
+  const items = [...document.querySelectorAll("[data-full]")];
+  let at = 0, opener = null, x0 = null;
+  const show = (i) => {
+    at = (i + items.length) % items.length;
+    img.src = items[at].getAttribute("href");
+    img.alt = items[at].querySelector("img")?.alt ?? "";
+  };
+  const close = () => { if (lb.hidden) return; lb.hidden = true; img.src = ""; root.classList.remove("locked"); opener?.focus({ preventScroll: true }); };
+  items.forEach((a, i) =>
     a.addEventListener("click", (e) => {
       e.preventDefault();
-      img.src = a.getAttribute("href");
-      img.alt = a.querySelector("img")?.alt ?? "";
-      lb.hidden = false;
+      opener = a; show(i);
+      lb.hidden = false; root.classList.add("locked");
+      lb.querySelector(".lightbox__close").focus({ preventScroll: true });
     })
   );
-  lb.addEventListener("click", close);
-  addEventListener("keydown", (e) => e.key === "Escape" && close());
-}
-
-/* Openable hero card: tap anywhere on it, or use the buttons (keyboard / screen readers) */
-const card = document.getElementById("card3d");
-if (card) {
-  const inside = document.getElementById("cardInside");
-  const toggle = document.getElementById("cardToggle");
-  const closeBtn = document.getElementById("cardClose");
-  const focusables = inside ? [...inside.querySelectorAll("a, button")] : [];
-  const set = (open, fromKeyboard) => {
-    card.classList.toggle("is-open", open);
-    toggle?.setAttribute("aria-expanded", String(open));
-    inside?.setAttribute("aria-hidden", String(!open));
-    focusables.forEach((el) => (el.tabIndex = open ? 0 : -1));
-    if (fromKeyboard) (open ? focusables[0] : toggle)?.focus({ preventScroll: true });
-  };
-  card.addEventListener("click", (e) => {
-    if (e.target.closest("a")) return; // let "View Event Details" work
-    if (e.target.closest("button")) return; // buttons handle themselves
-    set(!card.classList.contains("is-open"), false);
+  lb.querySelector(".lightbox__close").addEventListener("click", close);
+  lb.querySelector(".lightbox__prev").addEventListener("click", (e) => { e.stopPropagation(); show(at - 1); });
+  lb.querySelector(".lightbox__next").addEventListener("click", (e) => { e.stopPropagation(); show(at + 1); });
+  lb.addEventListener("click", (e) => e.target === lb && close());
+  lb.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener("touchend", (e) => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 50) show(at + (dx < 0 ? 1 : -1));
   });
-  toggle?.addEventListener("click", (e) => set(true, e.detail === 0));
-  closeBtn?.addEventListener("click", (e) => set(false, e.detail === 0));
+  addEventListener("keydown", (e) => {
+    if (lb.hidden) return;
+    if (e.key === "Escape") close();
+    if (e.key === "ArrowRight") show(at + 1);
+    if (e.key === "ArrowLeft") show(at - 1);
+  });
 }
 
 /* WhatsApp share: always share the address the guest is actually on */

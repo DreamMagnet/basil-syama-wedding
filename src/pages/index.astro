@@ -1,18 +1,35 @@
 ---
-import { Image, getImage } from "astro:assets";
+import { getImage } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import O from "../components/Ornaments.astro";
 import { wedding as w } from "../config/wedding.js";
-import { googleCalUrl, findImage, galleryImages } from "../lib.js";
+import { googleCalUrl, findImage, galleryImages, picture } from "../lib.js";
 
+const ph = w.placeholders ?? {};
 const couple = `${w.groom} & ${w.brideName}`;
-const hero = findImage("hero");
-const couplePhoto = findImage("couple");
-const gallery = galleryImages();
-const shareImg = findImage("share") ?? hero;
-const og = shareImg ? (await getImage({ src: shareImg, width: 1200, height: 630, fit: "cover", format: "jpeg" })).src : undefined;
+
+// Real photos in src/assets/images win; otherwise the free placeholders are used.
+const hero = await picture(findImage("hero"), ph.hero);
+const couplePhoto = await picture(findImage("couple"), ph.couple, [400, 700, 1000]);
+const quotePhoto = await picture(findImage("quote"), ph.quote, [800, 1400, 2000]);
+const localGallery = galleryImages();
+const gallery = (
+  await Promise.all(
+    localGallery.length
+      ? localGallery.map((img) => picture(img, undefined, [360, 640, 960]))
+      : (ph.gallery ?? []).map((id) => picture(undefined, id, [360, 640, 960]))
+  )
+).filter(Boolean);
+
+const shareSrc = findImage("share") ?? findImage("hero") ?? hero?.source;
+let og;
+try {
+  og = shareSrc ? (await getImage({ src: shareSrc, ...(typeof shareSrc === "string" ? { inferSize: true } : {}), width: 1200, height: 630, fit: "cover", format: "jpeg" })).src : undefined;
+} catch {}
+
 const shareMsg = `You're invited to the wedding of ${couple} 💍\n${w.dateDisplay}\n${w.events.map((e) => `${e.time}: ${e.name}, ${e.venue}`).join("\n")}\n\nView the invitation: `;
 const waHref = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareMsg + w.site.url)}`;
+const bgStyle = (p) => (p ? `background-image: url(${p.full})` : undefined);
 ---
 <Base ogImage={og}>
   <!-- Opening envelope (shown only when JavaScript runs) -->
@@ -25,81 +42,66 @@ const waHref = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareMsg
         <div class="envelope__body"></div>
         <div class="seal"><span>{w.groom[0]}<i>&amp;</i>{w.bride[0]}</span></div>
       </div>
-      <p class="opener__names script">{w.groom} &amp; {w.brideTitle && <small class="title">{w.brideTitle}</small>}{w.brideTitle ? " " : ""}{w.bride}</p>
-      <button class="btn btn--gold" id="openBtn" type="button">Open Invitation</button>
+      <p class="opener__names">{w.groom} <span class="amp">&amp;</span> {w.brideTitle && <small class="title">{w.brideTitle}</small>}{w.brideTitle ? " " : ""}{w.bride}</p>
+      <button class="btn btn--solid" id="openBtn" type="button">Open Invitation</button>
     </div>
   </div>
 
   <header class="nav" id="nav">
-    <a href="#top" class="nav__mono">{w.monogram}</a>
-    <nav aria-label="Sections">
+    <a href="#home" class="nav__mono">{w.monogram}</a>
+    <button class="nav__toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navLinks">
+      <span class="nav__bars" aria-hidden="true"></span><span class="sr-only">Menu</span>
+    </button>
+    <nav aria-label="Sections" id="navLinks" class="nav__links">
+      <a href="#home">Home</a>
+      {(w.story?.text || couplePhoto) && <a href="#story">Our Story</a>}
       <a href="#events">Events</a>
       {gallery.length > 0 && <a href="#gallery">Gallery</a>}
       {w.rsvpUrl && <a href="#rsvp">RSVP</a>}
     </nav>
   </header>
 
-  <main id="top">
+  <main>
     <!-- HERO -->
-    <section class="hero" aria-label="Invitation">
+    <section class={`hero ${hero ? "hero--photo" : ""}`} id="home" aria-label="Invitation">
       {hero && (
         <div class="hero__photo">
-          <Image src={hero} alt={`${couple}`} widths={[480, 800, 1200, 1800]} sizes="100vw" loading="eager" fetchpriority="high" />
+          <img src={hero.src} srcset={hero.srcset} sizes="100vw" width={hero.width} height={hero.height} alt="" loading="eager" fetchpriority="high" decoding="async" />
         </div>
       )}
-      <div class="card3d" id="card3d">
-      <div class={`hero__card inside ${hero ? "hero__card--photo" : ""}`} aria-hidden="true" id="cardInside">
-        <O kind="cross" class="inside__cross" />
-        <p class="eyebrow">Together with their families</p>
-        <p class="inside__names script">{w.groom} <span>&amp;</span> {w.brideTitle && <small class="title">{w.brideTitle}</small>}{w.brideTitle ? " " : ""}{w.bride}</p>
-        <p class="inside__line">request the honour of your presence at their marriage</p>
-        <O kind="divider" />
-        <ul class="inside__events">
-          {w.events.map((ev) => (
-            <li>
-              <span class="inside__time">{ev.time}</span>
-              <span class="inside__ev"><strong>{ev.name}</strong>{ev.venue}</span>
-            </li>
-          ))}
-        </ul>
-        <p class="inside__date">{w.dateDisplay}</p>
-        <a class="btn btn--gold inside__btn" href="#events" tabindex="-1">View Event Details</a>
-        <button type="button" class="inside__close" id="cardClose" tabindex="-1">Close card</button>
-      </div>
-      <div class={`hero__card cover ${hero ? "hero__card--photo" : ""}`}>
-        <O kind="corner" class="corner tl" /><O kind="corner" class="corner br" />
-        <O kind="cross" class="hero__cross reveal" />
-        <p class="eyebrow reveal">The Wedding of</p>
+      <div class="hero__content">
+        <p class="eyebrow reveal">Together with their families</p>
         <h1 class="names reveal">
-          <span class="script">{w.groom}</span>
-          <span class="amp">&amp;</span>
-          <span class="script">{w.brideTitle && <small class="title">{w.brideTitle}</small>}{w.brideTitle ? " " : ""}{w.bride}</span>
+          <span class="names__n">{w.groom}</span>
+          <span class="names__amp">&amp;</span>
+          <span class="names__n">{w.brideTitle && <small class="title">{w.brideTitle}</small>}{w.brideTitle ? " " : ""}{w.bride}</span>
         </h1>
-        <O kind="divider" class="reveal" />
+        <div class="hero__rule reveal" aria-hidden="true"><span></span><O kind="heart" /><span></span></div>
         <p class="hero__date reveal">{w.dateDisplay}</p>
         {w.place && <p class="hero__place reveal">{w.place}</p>}
-        <button type="button" class="tap-hint" id="cardToggle" aria-expanded="false" aria-controls="cardInside">Tap to open</button>
-      </div>
       </div>
       <a href="#invite" class="scroll-cue" aria-label="Scroll down"><span></span></a>
     </section>
 
-    <!-- VERSE + INVITATION -->
-    <section class="invite section" id="invite">
+    <!-- GETTING MARRIED -->
+    <section class="invite section" id="invite" aria-labelledby="inv-title">
+      <O kind="cross" class="invite__cross reveal" />
+      <p class="eyebrow reveal">We are</p>
+      <h2 class="h2 reveal" id="inv-title">Getting Married</h2>
+      <O kind="divider" class="reveal" />
       <blockquote class="verse reveal">
         <p>“{w.verse.text}”</p>
         <cite>{w.verse.ref}</cite>
       </blockquote>
-      <O kind="divider" class="reveal" />
       <p class="invite__line reveal">{w.invitationLine}</p>
       <div class="parents reveal">
         <div>
-          <p class="script parents__name">{w.groom}</p>
+          <p class="parents__name">{w.groom}</p>
           {w.groomParents && <p class="muted">{w.groomParents}</p>}
         </div>
-        <span class="parents__amp">&amp;</span>
+        <span class="parents__amp" aria-hidden="true">&amp;</span>
         <div>
-          <p class="script parents__name">{w.brideTitle && <small class="title">{w.brideTitle}</small>}{w.brideTitle ? " " : ""}{w.bride}</p>
+          <p class="parents__name">{w.brideTitle && <small class="title">{w.brideTitle}</small>}{w.brideTitle ? " " : ""}{w.bride}</p>
           {w.brideParents && <p class="muted">{w.brideParents}</p>}
         </div>
       </div>
@@ -107,7 +109,8 @@ const waHref = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareMsg
 
     <!-- COUNTDOWN -->
     <section class="countdown section section--tint" aria-labelledby="cd-title">
-      <p class="eyebrow reveal" id="cd-title">Counting down to forever</p>
+      <p class="eyebrow reveal">Counting Down</p>
+      <h2 class="h2 reveal" id="cd-title">Until Our Big Day</h2>
       <div class="cd reveal" id="countdown" data-target={w.dateISO}>
         <div><span data-u="d">--</span><small>Days</small></div>
         <div><span data-u="h">--</span><small>Hours</small></div>
@@ -117,21 +120,29 @@ const waHref = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareMsg
       <p class="cd__date reveal">{w.dateShort}</p>
     </section>
 
-    {(w.story || couplePhoto) && (
-      <section class="story section">
-        <p class="eyebrow reveal">Our Story</p>
-        {couplePhoto && (
-          <div class="story__photo reveal">
-            <Image src={couplePhoto} alt={couple} widths={[400, 700, 1000]} sizes="(max-width: 640px) 90vw, 480px" />
+    <!-- OUR STORY -->
+    {(w.story?.text || couplePhoto) && (
+      <section class="story section" id="story" aria-labelledby="story-title">
+        <div class={`story__grid ${couplePhoto ? "" : "story__grid--text"}`}>
+          {couplePhoto && (
+            <figure class="story__photo reveal">
+              <img src={couplePhoto.src} srcset={couplePhoto.srcset} sizes="(max-width: 760px) 86vw, 440px" width={couplePhoto.width} height={couplePhoto.height} alt={couple} loading="lazy" decoding="async" />
+            </figure>
+          )}
+          <div class="story__text">
+            {w.story?.eyebrow && <p class="eyebrow reveal">{w.story.eyebrow}</p>}
+            <h2 class="h2 reveal" id="story-title">Our Story</h2>
+            {w.story?.heading && <h3 class="story__heading reveal">{w.story.heading}</h3>}
+            {w.story?.text && <p class="reveal">{w.story.text}</p>}
+            <p class="story__sign reveal">{w.groom} <span>&amp;</span> {w.bride}</p>
           </div>
-        )}
-        {w.story && <p class="story__text reveal">{w.story}</p>}
+        </div>
       </section>
     )}
 
     <!-- EVENTS -->
-    <section class="events section" id="events" aria-labelledby="ev-title">
-      <p class="eyebrow reveal">Join us</p>
+    <section class="events section section--tint" id="events" aria-labelledby="ev-title">
+      <p class="eyebrow reveal">Join the Celebration</p>
       <h2 class="h2 reveal" id="ev-title">Wedding Events</h2>
       <O kind="divider" class="reveal" />
       <div class="events__grid">
@@ -140,13 +151,12 @@ const waHref = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareMsg
             <O kind={ev.icon} class="event__icon" />
             <h3 class="event__name">{ev.name}</h3>
             <p class="event__sub">{ev.subtitle}</p>
-            <dl class="event__meta">
-              <div><dt>Date</dt><dd>{ev.date}</dd></div>
-              <div><dt>Time</dt><dd>{ev.time}</dd></div>
-              <div><dt>Venue</dt><dd><strong>{ev.venue}</strong><br />{ev.address}</dd></div>
-            </dl>
+            <p class="event__time">{ev.time}</p>
+            <p class="event__date">{ev.date}</p>
+            <div class="event__rule" aria-hidden="true"><span></span><O kind="heart" /><span></span></div>
+            <p class="event__venue"><strong>{ev.venue}</strong><br />{ev.address}</p>
             <div class="event__actions">
-              <a class="btn btn--gold" href={ev.mapUrl} target="_blank" rel="noopener noreferrer">View on Map</a>
+              <a class="btn btn--solid" href={ev.mapUrl} target="_blank" rel="noopener noreferrer">View on Map</a>
               <a class="btn btn--ghost" href={googleCalUrl(ev, couple)} target="_blank" rel="noopener noreferrer">Add to Calendar</a>
             </div>
           </article>
@@ -154,14 +164,16 @@ const waHref = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareMsg
       </div>
     </section>
 
+    <!-- GALLERY -->
     {gallery.length > 0 && (
-      <section class="gallery section section--tint" id="gallery" aria-labelledby="gal-title">
-        <p class="eyebrow reveal">Cherished moments</p>
-        <h2 class="h2 reveal" id="gal-title">Gallery</h2>
+      <section class="gallery section" id="gallery" aria-labelledby="gal-title">
+        <p class="eyebrow reveal">Cherished Moments</p>
+        <h2 class="h2 reveal" id="gal-title">Our Gallery</h2>
+        <O kind="divider" class="reveal" />
         <div class="gallery__grid">
-          {gallery.map((img, i) => (
-            <a class="gallery__item reveal" href={img.src} data-full>
-              <Image src={img} alt={`${couple} photo ${i + 1}`} widths={[320, 640, 960]} sizes="(max-width: 640px) 50vw, 320px" />
+          {gallery.map((p, i) => (
+            <a class="gallery__item reveal" href={p.full} data-full data-i={i} aria-label={`Open photo ${i + 1} of ${gallery.length}`}>
+              <img src={p.src} srcset={p.srcset} sizes="(max-width: 640px) 50vw, 360px" width={p.width} height={p.height} alt={`${couple}, photo ${i + 1}`} loading="lazy" decoding="async" />
             </a>
           ))}
         </div>
@@ -169,16 +181,16 @@ const waHref = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareMsg
     )}
 
     {w.rsvpUrl && (
-      <section class="rsvp section" id="rsvp">
+      <section class="rsvp section section--tint" id="rsvp">
         <p class="eyebrow reveal">Kindly reply</p>
         <h2 class="h2 reveal">RSVP</h2>
         {w.rsvpBy && <p class="muted reveal">Please let us know by {w.rsvpBy}</p>}
-        <a class="btn btn--gold reveal" href={w.rsvpUrl} target="_blank" rel="noopener noreferrer">Respond Now</a>
+        <a class="btn btn--solid reveal" href={w.rsvpUrl} target="_blank" rel="noopener noreferrer">Respond Now</a>
       </section>
     )}
 
     {w.contacts.length > 0 && (
-      <section class="contact section section--tint">
+      <section class="contact section">
         <p class="eyebrow reveal">For any help</p>
         <div class="contact__grid">
           {w.contacts.map((c) => (
@@ -193,27 +205,36 @@ const waHref = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareMsg
       </section>
     )}
 
+    <!-- QUOTE -->
+    <section class={`quote ${quotePhoto ? "quote--photo" : ""}`} style={bgStyle(quotePhoto)} aria-label="Blessing">
+      <div class="quote__inner">
+        <p class="quote__mark reveal" aria-hidden="true">“</p>
+        <blockquote class="verse reveal">
+          <p>{w.closingQuote.text}</p>
+          <cite>{w.closingQuote.ref}</cite>
+        </blockquote>
+      </div>
+    </section>
+
     <!-- CLOSING -->
     <section class="closing section">
       <O kind="cross" class="closing__cross reveal" />
-      <blockquote class="verse reveal">
-        <p>“{w.closingQuote.text}”</p>
-        <cite>{w.closingQuote.ref}</cite>
-      </blockquote>
       <p class="closing__thanks reveal">Your presence and prayers are the greatest gift.</p>
       <a class="btn btn--ghost reveal" id="shareWa" href={waHref} data-msg={shareMsg} data-fallback-url={w.site.url} target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
     </section>
   </main>
 
   <footer class="footer">
-    <p class="script footer__names">{w.groom} &amp; {w.brideTitle && <small class="title">{w.brideTitle}</small>}{w.brideTitle ? " " : ""}{w.bride}</p>
+    <p class="footer__names">{w.groom} <span>&amp;</span> {w.brideTitle && <small class="title">{w.brideTitle}</small>}{w.brideTitle ? " " : ""}{w.bride}</p>
     <p class="footer__date">{w.dateShort}</p>
-    {w.withLoveFrom && <p class="muted">With love from {w.withLoveFrom}</p>}
+    {w.withLoveFrom && <p class="footer__love">With love from {w.withLoveFrom}</p>}
   </footer>
 
-  <div class="lightbox" id="lightbox" hidden>
-    <button type="button" class="lightbox__close" aria-label="Close photo">×</button>
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-label="Photo viewer">
+    <button type="button" class="lightbox__btn lightbox__close" aria-label="Close photo">×</button>
+    <button type="button" class="lightbox__btn lightbox__prev" aria-label="Previous photo">‹</button>
     <img alt="" />
+    <button type="button" class="lightbox__btn lightbox__next" aria-label="Next photo">›</button>
   </div>
 
   <script>

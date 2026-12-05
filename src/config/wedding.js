@@ -56,8 +56,33 @@ export const wedding = {
     },
   ],
 
+  // "Our Story" section. Replace with your own words (leave text "" to hide the text).
+  story: {
+    eyebrow: "Our Beginning",
+    heading: "Two families, one beautiful beginning",
+    text: "What began with the blessings of our families has grown into a bond of love, faith and friendship. With grateful hearts we step into this new chapter together, and we would love for you to be part of the day it begins.",
+  },
+
+  // Photos. Until real photos are added, free placeholder photos from Unsplash
+  // (https://unsplash.com/license) are used: these are Unsplash photo ids.
+  // To use your own photo, drop a file into src/assets/images with the matching
+  // name (hero.jpg, couple.jpg, quote.jpg, gallery/01.jpg …): a real file always
+  // wins over the placeholder. Set a value to "" (or the list to []) for no placeholder.
+  placeholders: {
+    hero: "photo-1715285978388-312252ee23de",
+    couple: "photo-1715285977526-5574f70b0d3d",
+    quote: "photo-1715285977619-6d9357168f46",
+    gallery: [
+      "photo-1715285977649-4a83c0820399",
+      "photo-1682933766299-81bf6fc4f2cb",
+      "photo-1715285977818-7bf580da7eeb",
+      "photo-1671852781674-c7dca34a1964",
+      "photo-1715285977515-6189c899f181",
+      "photo-1715285977693-17abd2c08f9e",
+    ],
+  },
+
   // Optional sections. Empty = hidden.
-  story: "",
   rsvpUrl: "", // e.g. a Google Form link
   rsvpBy: "",
   contacts: [

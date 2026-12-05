@@ -6,6 +6,9 @@ async function openAndShowAll(page) {
   await page.getByRole("button", { name: "Open Invitation" }).click();
   await expect(page.locator("#opener")).toHaveCount(0);
   await page.evaluate(() => document.querySelectorAll(".reveal").forEach((e) => e.classList.add("in")));
+  // load the lazy photos so full-page screenshots show them
+  await page.evaluate(() => document.querySelectorAll('img[loading="lazy"]').forEach((i) => (i.loading = "eager")));
+  await page.waitForLoadState("networkidle");
   await page.waitForTimeout(900);
 }
 
@@ -15,7 +18,7 @@ async function checkFit(page) {
   const bad = await page.evaluate(() => {
     const out = [];
     for (const el of document.querySelectorAll("main *, footer *, header *")) {
-      if (el.closest(".corner") || getComputedStyle(el).visibility === "hidden") continue;
+      if (el.closest(".corner, .hero__photo, .sr-only") || getComputedStyle(el).visibility === "hidden") continue;
       const r = el.getBoundingClientRect();
       if (!r.width) continue;
       if (r.right > innerWidth + 1 || r.left < -1) out.push(`${el.tagName}.${el.className} sticks out`);
@@ -34,7 +37,7 @@ async function checkFit(page) {
   expect(tiny, "text below 10px").toBe(0);
 }
 
-test("fits this device: opener, card and page", async ({ page }, info) => {
+test("fits this device: opener and page", async ({ page }, info) => {
   await page.goto("/");
   // opener button reachable on this screen
   const btn = page.getByRole("button", { name: "Open Invitation" });
@@ -42,12 +45,7 @@ test("fits this device: opener, card and page", async ({ page }, info) => {
   await expect(btn).toBeInViewport();
   await page.screenshot({ path: `fit-screens/${info.project.name}-1-envelope.png` });
   await openAndShowAll(page);
-  await page.screenshot({ path: `fit-screens/${info.project.name}-2-card.png` });
-  await checkFit(page);
-  // open the hero card and make sure its inside fits too
-  await page.locator("#card3d").click({ position: { x: 30, y: 160 } });
-  await page.waitForTimeout(1500);
-  await page.screenshot({ path: `fit-screens/${info.project.name}-3-card-open.png` });
+  await page.screenshot({ path: `fit-screens/${info.project.name}-2-hero.png` });
   await checkFit(page);
   await page.screenshot({ path: `fit-screens/${info.project.name}-4-full.png`, fullPage: true });
 });

@@ -36,35 +36,34 @@ test("envelope stays closed after it was opened once in the session", async ({ p
   await expect(page.locator("#opener")).toHaveCount(0);
 });
 
-test("hero card opens and closes by tapping it", async ({ page }) => {
+test("menu button opens the section links on phones", async ({ page, isMobile }) => {
   await openInvite(page);
-  const card = page.locator("#card3d");
-  const toggle = page.locator("#cardToggle");
-  await expect(toggle).toHaveAttribute("aria-expanded", "false");
-  await card.click({ position: { x: 30, y: 160 } });
-  await expect(card).toHaveClass(/is-open/);
+  const toggle = page.locator("#navToggle");
+  if (!(await toggle.isVisible())) {
+    await expect(page.locator("#navLinks")).toBeVisible();
+    return;
+  }
+  await expect(page.locator("#navLinks")).toBeHidden();
+  await toggle.click();
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
-  await expect(page.locator("#cardInside")).toContainText(w.events[0].name);
-  await page.waitForTimeout(1500);
-  await page.getByRole("button", { name: "Close card" }).click();
-  await expect(card).not.toHaveClass(/is-open/);
-});
-
-test("View Event Details inside the card jumps to the events", async ({ page }) => {
-  await openInvite(page);
-  await page.getByRole("button", { name: "Tap to open" }).click();
-  await page.waitForTimeout(1500);
-  await page.getByRole("link", { name: "View Event Details" }).click();
+  await page.locator("#navLinks").getByRole("link", { name: "Events" }).click();
+  await expect(page.locator("#navLinks")).toBeHidden();
   await expect(page.locator("#events")).toBeInViewport();
 });
 
-test("hero card works with keyboard", async ({ page, isMobile }) => {
-  test.skip(isMobile, "keyboard only on desktop");
+test("gallery photos open in a viewer and can be stepped through", async ({ page }) => {
   await openInvite(page);
-  await page.locator("#cardToggle").focus();
-  await page.keyboard.press("Enter");
-  await expect(page.locator("#card3d")).toHaveClass(/is-open/);
-  await expect(page.getByRole("link", { name: "View Event Details" })).toBeFocused();
+  const items = page.locator("[data-full]");
+  test.skip((await items.count()) < 2, "no gallery photos");
+  await items.first().scrollIntoViewIfNeeded();
+  await items.first().click();
+  const lb = page.locator("#lightbox");
+  await expect(lb).toBeVisible();
+  const first = await lb.locator("img").getAttribute("src");
+  await page.getByRole("button", { name: "Next photo" }).click();
+  expect(await lb.locator("img").getAttribute("src")).not.toBe(first);
+  await page.getByRole("button", { name: "Close photo" }).click();
+  await expect(lb).toBeHidden();
 });
 
 test("names, date, verse and place are shown", async ({ page }) => {
@@ -159,7 +158,7 @@ test("no sideways scrolling and everything fits", async ({ page }) => {
   // no element sticks out past the right edge
   const offenders = await page.evaluate(() =>
     [...document.querySelectorAll("main *, footer *")]
-      .filter((el) => { const r = el.getBoundingClientRect(); return r.width && r.right > innerWidth + 1 && !el.closest(".corner"); })
+      .filter((el) => { const r = el.getBoundingClientRect(); return r.width && r.right > innerWidth + 1 && !el.closest(".corner, .hero__photo"); })
       .map((el) => el.className || el.tagName).slice(0, 5));
   expect(offenders).toEqual([]);
   // tap targets are at least 44px tall
