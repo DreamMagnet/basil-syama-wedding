@@ -101,6 +101,7 @@ export const wedding = {
     title: "Basil & Dr. Syama · Wedding Invitation",
     description: "Join us as Basil & Dr. Syama are united in holy matrimony on 9 January 2027.",
     // Set to your final address once the domain is chosen.
-    url: "https://basil-syama-wedding.pages.dev",
+    // A build can override it, e.g. SITE_URL=https://other-address npm run build
+    url: (typeof process !== "undefined" && process.env?.SITE_URL) || "https://basil-syama-wedding.pages.dev",
   },
 };
