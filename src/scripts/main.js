@@ -44,7 +44,17 @@ const setMenu = (open) => {
   navToggle?.setAttribute("aria-expanded", String(open));
 };
 navToggle?.addEventListener("click", () => setMenu(!nav.classList.contains("nav--menu")));
-nav?.querySelectorAll(".nav__links a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
+// Close the menu first, then scroll (Safari can drop the jump if both happen at once)
+nav?.querySelectorAll(".nav__links a").forEach((a) => a.addEventListener("click", (e) => {
+  const target = document.querySelector(a.getAttribute("href"));
+  if (!target || !nav.classList.contains("nav--menu")) return;
+  e.preventDefault();
+  setMenu(false);
+  requestAnimationFrame(() => {
+    target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    history.replaceState(null, "", a.getAttribute("href"));
+  });
+}));
 addEventListener("keydown", (e) => e.key === "Escape" && setMenu(false));
 
 /* Countdown */
