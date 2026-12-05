@@ -53,6 +53,12 @@ npm run check          # build + security audit + all tests
 - Devices: Android (320px, Pixel 7, Galaxy S24, Galaxy Tab) on Chrome; iPhone SE, 13 mini, 15, 15 Pro Max, landscape and iPad mini on WebKit (Safari engine); desktop Chrome and Safari. Plus a sweep of 21 sizes from a 280px Galaxy Fold to Full HD.
 - GitHub Actions (`.github/workflows/check.yml`) runs all of this plus a **ClamAV virus scan**, a **Gitleaks** secret scan of the whole history and an **OSV** dependency-vulnerability scan on every push to `main` or `dev`. Dependabot opens weekly security updates against `dev`.
 
+## v2 site: https://basilwedssyama.pages.dev
+Every push to the `v2` branch is published there automatically by `.github/workflows/deploy-v2.yml`
+(Cloudflare Pages project `basilwedssyama`, separate from the first site). It needs the repository
+secret `CLOUDFLARE_API_TOKEN` (a Cloudflare API token with *Account → Cloudflare Pages → Edit*).
+Older versions can be restored from the project's **Deployments** tab in Cloudflare (Rollback).
+
 ## Branches
 - `v2`: the new design (full-photo hero, story, gallery mosaic, verse banner). Merge into `main` when happy.
 - `dev`: work in progress (Cloudflare gives it its own preview link).
