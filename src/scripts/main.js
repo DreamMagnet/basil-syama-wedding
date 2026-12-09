@@ -1,6 +1,89 @@
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const root = document.documentElement;
 root.classList.add("js");
+const store = {
+  get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
+};
+
+/* Malayalam / English switch. English is in the page; Malayalam is loaded on demand. */
+let lang = "en", dict = null;
+const original = new Map(); // element -> its English text
+const t = (key, en) => (lang === "ml" && typeof dict?.[key] === "string" ? dict[key] : en);
+const toggles = document.querySelectorAll("[data-lang-toggle]");
+async function setLang(next, save = true) {
+  if (next === "ml" && !dict) {
+    try { dict = (await import("../config/malayalam.js")).ml; } catch { return; }
+  }
+  lang = next;
+  if (save) store.set("lang", next);
+  root.lang = next;
+  root.classList.toggle("is-ml", next === "ml");
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    if (!original.has(el)) original.set(el, el.textContent);
+    let v = next === "ml" ? dict[el.dataset.i18n] : undefined;
+    if (typeof v === "string" && el.dataset.i18nDate) v = v.replace("{date}", dict.rsvpBy ?? el.dataset.i18nDate);
+    el.textContent = typeof v === "string" ? v : original.get(el);
+  });
+  toggles.forEach((b) => { b.title = next === "ml" ? "Read in English" : "Read in Malayalam"; });
+  document.dispatchEvent(new Event("langchange"));
+}
+toggles.forEach((b) => b.addEventListener("click", () => setLang(lang === "ml" ? "en" : "ml")));
+setLang(store.get("lang") === "ml" ? "ml" : "en", false);
+
+/* Background music: starts softly when the invitation is opened (a tap is required by
+   browsers), with a play/pause button that remembers the guest's choice. */
+const musicBtn = document.getElementById("musicBtn");
+const music = (() => {
+  // No button at all where the browser can't play sound
+  if (!musicBtn || (!musicBtn.dataset.src && !(window.AudioContext || window.webkitAudioContext))) return null;
+  let player = null, audio = null, playing = false, resumeOnShow = false;
+  const paint = () => {
+    musicBtn.setAttribute("aria-pressed", String(playing));
+    musicBtn.classList.toggle("is-playing", playing);
+    musicBtn.setAttribute("aria-label", playing ? t("music.pause", "Pause music") : t("music.play", "Play music"));
+  };
+  // Must run inside a tap: unlocks audio on phones.
+  const ensure = () => {
+    if (player) return player;
+    const src = musicBtn.dataset.src;
+    if (src) {
+      audio = new Audio(src);
+      audio.play().catch(() => {});
+      player = import("./music.js").then((m) => m.track(audio));
+    } else {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      const ctx = new AC();
+      ctx.resume?.();
+      player = import("./music.js").then((m) => m.synth(ctx));
+    }
+    return player;
+  };
+  const play = () => {
+    const p = ensure();
+    if (!p) return;
+    playing = true; paint();
+    p.then((pl) => pl.play()).catch(() => { playing = false; paint(); });
+  };
+  const pause = () => {
+    playing = false; paint();
+    player?.then((pl) => pl.pause()).catch(() => {});
+  };
+  musicBtn.addEventListener("click", () => {
+    if (playing) { pause(); store.set("music", "off"); } else { play(); store.set("music", "on"); }
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && playing) { resumeOnShow = true; pause(); }
+    else if (!document.hidden && resumeOnShow) { resumeOnShow = false; play(); }
+  });
+  document.addEventListener("langchange", paint);
+  paint();
+  return {
+    show() { musicBtn.hidden = false; requestAnimationFrame(() => musicBtn.classList.add("is-in")); },
+    start() { if (store.get("music") !== "off") play(); },
+  };
+})();
 
 /* Opening envelope */
 const opener = document.getElementById("opener");
@@ -8,11 +91,14 @@ const openBtn = document.getElementById("openBtn");
 if (opener && openBtn) {
   if (sessionStorage.getItem("opened")) {
     opener.remove();
+    music?.show(); // no tap yet, so the guest presses play
   } else {
     root.classList.add("locked");
     openBtn.focus({ preventScroll: true });
     openBtn.addEventListener("click", () => {
       sessionStorage.setItem("opened", "1");
+      music?.start();
+      music?.show();
       opener.classList.add("is-open");
       root.classList.remove("locked");
       setTimeout(() => opener.remove(), reduce ? 0 : 1600);
@@ -59,8 +145,28 @@ nav?.querySelectorAll(".nav__links a").forEach((a) => a.addEventListener("click"
 }));
 addEventListener("keydown", (e) => e.key === "Escape" && setMenu(false));
 
-/* Countdown */
+/* Wedding-day mode: countdown before the day, "Today!" on the day,
+   "Just married" after the reception. Preview with ?day=today or ?day=married. */
 const cd = document.getElementById("countdown");
+let phase = "count";
+const updatePhase = () => {
+  if (!cd) return;
+  const q = new URLSearchParams(location.search).get("day");
+  const dayStart = new Date(`${cd.dataset.target.slice(0, 10)}T00:00:00+05:30`).getTime();
+  const end = new Date(cd.dataset.end).getTime();
+  const now = Date.now();
+  const p = ["count", "today", "married"].includes(q) ? q : now < dayStart ? "count" : now < end ? "today" : "married";
+  if (p === phase && updatePhase.done) return;
+  phase = p; updatePhase.done = true;
+  document.querySelectorAll("[data-phase-show]").forEach((el) => { el.hidden = el.dataset.phaseShow !== p; });
+  document.querySelectorAll("[data-phase-hide]").forEach((el) => { el.hidden = el.dataset.phaseHide === p; });
+  root.dataset.phase = p;
+  document.dispatchEvent(new Event("phasechange"));
+};
+updatePhase();
+setInterval(updatePhase, 30000);
+
+/* Countdown */
 if (cd) {
   const target = new Date(cd.dataset.target).getTime();
   const units = Object.fromEntries([...cd.querySelectorAll("[data-u]")].map((s) => [s.dataset.u, s]));
@@ -197,8 +303,8 @@ if (lb) {
 
   // Save / Instagram Story / WhatsApp Status
   const hints = {
-    insta: "Saved. Open Instagram, tap + then Story, and pick this photo.",
-    wa: "Saved. Open WhatsApp, go to Updates, tap + on Status and pick this photo.",
+    insta: () => t("toast.insta", "Saved. Open Instagram, tap + then Story, and pick this photo."),
+    wa: () => t("toast.wa", "Saved. Open WhatsApp, go to Updates, tap + on Status and pick this photo."),
   };
   lb.querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", async () => {
     const act = b.dataset.act;
@@ -209,13 +315,13 @@ if (lb) {
       if (act === "save") {
         const n = String(at + 1).padStart(2, "0");
         m.download(await m.photoFile(items[at].getAttribute("href"), `${m.info().slug}-${n}.jpg`));
-        m.toast("Photo saved.");
+        m.toast(t("toast.photo", "Photo saved."));
       } else {
         const res = await m.shareFile(await story(at));
-        if (res === "saved") m.toast(hints[act]);
+        if (res === "saved") m.toast(hints[act]());
       }
     } catch {
-      (await import("./share.js")).toast("Sorry, that didn't work. Please try again.");
+      (await import("./share.js")).toast(t("toast.fail", "Sorry, that didn't work. Please try again."));
     } finally {
       busy = false; b.classList.remove("is-busy");
     }
@@ -228,11 +334,20 @@ const std = document.getElementById("saveDate");
 if (std) {
   let file;
   const make = () => (file ??= import("./share.js").then((m) => m.saveTheDate()).catch((e) => { file = undefined; throw e; }));
-  import("./share.js").then((m) => {
-    const [n, label] = m.daysText(m.info().target);
+  const paintDays = () => import("./share.js").then((m) => {
+    let [n, label] = m.daysText(m.info().target);
+    if (phase === "today") [n, label] = ["Today", "is the day"];
+    if (lang === "ml") {
+      if (phase === "today" || n === "Today") [n, label] = dict["days.today"];
+      else if (n === "Just") [n, label] = dict["days.married"];
+      else label = n === "1" ? dict["days.one"] : dict["days.many"];
+    }
     std.querySelector(".std__n").textContent = n;
     std.querySelector(".std__l").textContent = label;
   });
+  paintDays();
+  document.addEventListener("langchange", paintDays);
+  document.addEventListener("phasechange", paintDays);
   if ("IntersectionObserver" in window) {
     const io2 = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { make().catch(() => {}); io2.disconnect(); } }, { rootMargin: "300px" });
     io2.observe(std);
@@ -242,10 +357,10 @@ if (std) {
     try {
       const m = await import("./share.js");
       const f = await make();
-      if (b.dataset.std === "save") { m.download(f); m.toast("Save the Date card saved."); }
-      else if ((await m.shareFile(f)) === "saved") m.toast("Saved. Add it to your Instagram or WhatsApp story from your photos.");
+      if (b.dataset.std === "save") { m.download(f); m.toast(t("toast.card", "Save the Date card saved.")); }
+      else if ((await m.shareFile(f)) === "saved") m.toast(t("toast.story", "Saved. Add it to your Instagram or WhatsApp story from your photos."));
     } catch {
-      (await import("./share.js")).toast("Sorry, that didn't work. Please try again.");
+      (await import("./share.js")).toast(t("toast.fail", "Sorry, that didn't work. Please try again."));
     } finally { b.classList.remove("is-busy"); }
   }));
 }

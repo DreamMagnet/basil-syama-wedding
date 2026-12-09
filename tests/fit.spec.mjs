@@ -30,7 +30,7 @@ async function checkFit(page) {
   });
   expect(bad).toEqual([]);
   // buttons big enough to tap, and nothing overlapping the event buttons
-  const small = await page.evaluate(() => [...document.querySelectorAll("main .btn")].filter((b) => b.getBoundingClientRect().height < 44).length);
+  const small = await page.evaluate(() => [...document.querySelectorAll("main .btn")].filter((b) => { const h = b.getBoundingClientRect().height; return h > 0 && h < 44; }).length);
   expect(small, "buttons shorter than 44px").toBe(0);
   // text never smaller than 10px
   const tiny = await page.evaluate(() => [...document.querySelectorAll("main *")].filter((e) => e.childNodes[0]?.nodeType === 3 && e.textContent.trim() && parseFloat(getComputedStyle(e).fontSize) < 10).length);

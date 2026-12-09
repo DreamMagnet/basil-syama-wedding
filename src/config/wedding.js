@@ -13,8 +13,9 @@ export const wedding = {
   hashtag: "#BasilWedsSyama", // shown in the photo viewer and on shared story images
 
   // Shown under the names. Fill in parents later, e.g. "Son of Mr. & Mrs. ..."
-  groomParents: "",
-  brideParents: "",
+  // DUMMY for now: replace with the real names (Malayalam versions are in malayalam.js).
+  groomParents: "Son of Mr. Father's Name & Mrs. Mother's Name, House Name, Place",
+  brideParents: "Daughter of Mr. Father's Name & Mrs. Mother's Name, House Name, Place",
 
   tradition: "Jacobite Syrian Christian",
   verse: {
@@ -42,6 +43,7 @@ export const wedding = {
       address: "Mazhuvannoor, South Mazhuvannoor, Kerala",
       mapUrl: "https://maps.app.goo.gl/evDQEFKWESiQVSag6",
       icon: "church",
+      dirLabel: "Directions to the church",
     },
     {
       name: "Wedding Reception",
@@ -54,8 +56,21 @@ export const wedding = {
       address: "Pattimattom, Ernakulam, Kerala",
       mapUrl: "https://maps.app.goo.gl/H8iYCUc3hz8kRHg99",
       icon: "rings",
+      dirLabel: "Directions to the reception",
     },
   ],
+
+  // "The day at a glance" timeline in the Events section.
+  timeline: [
+    { time: "10:30 AM", title: "Holy Matrimony", note: "St. Thomas Jacobite Syrian Cathedral Great Church, Mazhuvannoor" },
+    { time: "12:15 PM", title: "On to the reception", note: "From the church to Rosa Mystica Convention Centre" },
+    { time: "12:30 PM", title: "Wedding Reception & Lunch", note: "Rosa Mystica Convention Centre, Pattimattom" },
+  ],
+
+  // Soft background music, started when the guest opens the invitation.
+  // "" = a gentle built-in melody played by the browser (no file, no copyright issues).
+  // To use your own track, put an MP3 in public/ (e.g. public/music.mp3) and set "/music.mp3".
+  music: "",
 
   // "Our Story" section. Replace with your own words (leave text "" to hide the text).
   story: {
@@ -85,10 +100,12 @@ export const wedding = {
   },
 
   // Optional sections. Empty = hidden.
-  rsvpUrl: "", // e.g. a Google Form link
-  rsvpBy: "",
+  // DUMMY for now: put your Google Form link, reply-by date and real contacts here.
+  rsvpUrl: "https://forms.gle/replace-with-your-form", // e.g. a Google Form link
+  rsvpBy: "25 December 2026",
   contacts: [
-    // { name: "Name", role: "Groom's family", phone: "+91 90000 00000" },
+    { name: "Contact Name", role: "Groom's family", phone: "+91 90000 00000" },
+    { name: "Contact Name", role: "Bride's family", phone: "+91 90000 00001" },
   ],
   withLoveFrom: "",
 

@@ -221,7 +221,7 @@ test("no sideways scrolling and everything fits", async ({ page }) => {
   expect(offenders).toEqual([]);
   // tap targets are at least 44px tall
   const small = await page.evaluate(() =>
-    [...document.querySelectorAll("main .btn")].filter((b) => b.getBoundingClientRect().height < 44).length);
+    [...document.querySelectorAll("main .btn")].filter((b) => { const h = b.getBoundingClientRect().height; return h > 0 && h < 44; }).length);
   expect(small).toBe(0);
 });
 
@@ -242,4 +242,85 @@ test("reduced motion shows content without animation", async ({ browser }) => {
   await expect(page.locator("#opener")).toHaveCount(0);
   await expect(page.locator(".invite .verse")).toHaveCSS("opacity", "1");
   await ctx.close();
+});
+
+/* ── New in this version: directions, timeline, language switch, wedding-day mode, music ── */
+import { ml } from "../src/config/malayalam.js";
+
+test("each event has one-tap directions from the guest's location", async ({ page }) => {
+  await openInvite(page);
+  const cards = page.locator("article.event");
+  for (const [i, ev] of w.events.entries()) {
+    const href = await cards.nth(i).getByRole("link", { name: "Directions" }).getAttribute("href");
+    const u = new URL(href);
+    expect(u.hostname).toBe("www.google.com");
+    expect(u.pathname).toBe("/maps/dir/");
+    expect(u.searchParams.get("destination")).toContain(ev.venue);
+    expect(u.searchParams.has("origin")).toBe(false); // Google Maps starts from "my location"
+  }
+});
+
+test("day plan timeline lists the flow of the day", async ({ page }) => {
+  await openInvite(page);
+  const items = page.locator(".tl__item");
+  await expect(items).toHaveCount(w.timeline.length);
+  for (const [i, t] of w.timeline.entries()) {
+    await expect(items.nth(i)).toContainText(t.time);
+    await expect(items.nth(i)).toContainText(t.title);
+  }
+});
+
+test("parents, RSVP and family contacts are shown", async ({ page }) => {
+  await openInvite(page);
+  await expect(page.locator(".parents")).toContainText(w.groomParents);
+  await expect(page.locator("#rsvp").getByRole("link", { name: "Respond Now" })).toHaveAttribute("href", w.rsvpUrl);
+  await expect(page.locator(".contact__card")).toHaveCount(w.contacts.length);
+  const tel = await page.locator(".contact__card").first().getByRole("link", { name: "Call" }).getAttribute("href");
+  expect(tel).toBe(`tel:${w.contacts[0].phone.replace(/\s/g, "")}`);
+});
+
+test("Malayalam switch translates the page and is remembered", async ({ page }) => {
+  await page.goto("/");
+  await page.locator(".lang--opener").click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "ml");
+  await expect(page.locator("#openBtn")).toHaveText(ml["opener.open"]);
+  await page.locator("#openBtn").click();
+  await expect(page.locator("#opener")).toHaveCount(0, { timeout: 5000 });
+  await expect(page.locator("#ev-title")).toHaveText(ml["events.title"]);
+  await expect(page.locator(".hero__date")).toHaveText(ml.dateDisplay);
+  await expect(page.locator("article.event").first()).toContainText(ml["ev.0.venue"]);
+  // every translatable element has Malayalam text (no key forgotten)
+  const missing = await page.evaluate(() => [...document.querySelectorAll("[data-i18n]")]
+    .filter((el) => !/[ഀ-ൿ]/.test(el.textContent)).map((el) => el.dataset.i18n));
+  expect(missing).toEqual([]);
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", "ml");
+  await page.locator(".lang--nav").click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.locator("#ev-title")).toHaveText("Wedding Events");
+});
+
+for (const [name, at, show, hidden] of [
+  ["before the day: countdown", "2026-12-20T10:00:00+05:30", ".cd-wrap", ['[data-phase-show="today"]', '[data-phase-show="married"]']],
+  ["on the day: Today!", "2027-01-09T08:00:00+05:30", '[data-phase-show="today"]', [".cd-wrap", '[data-phase-show="married"]']],
+  ["after the reception: Just married", "2027-01-09T18:00:00+05:30", '[data-phase-show="married"]', [".cd-wrap", '[data-phase-show="today"]', "#saveDate"]],
+]) {
+  test(`wedding-day mode ${name}`, async ({ page }) => {
+    await page.clock.setFixedTime(new Date(at));
+    await openInvite(page);
+    await expect(page.locator(show)).toBeVisible();
+    for (const h of hidden) await expect(page.locator(h)).toBeHidden();
+  });
+}
+
+test("music button appears after opening and can be paused and played", async ({ page }) => {
+  await openInvite(page);
+  const btn = page.locator("#musicBtn");
+  const canPlay = await page.evaluate(() => !!(window.AudioContext || window.webkitAudioContext));
+  if (!canPlay) { await expect(btn).toBeHidden(); return; } // e.g. the Windows test build of WebKit has no Web Audio
+  await expect(btn).toBeVisible();
+  const before = await btn.getAttribute("aria-pressed");
+  await btn.click();
+  await expect(btn).not.toHaveAttribute("aria-pressed", before);
+  await expect(btn).toHaveAttribute("aria-label", before === "true" ? "Play music" : "Pause music");
 });

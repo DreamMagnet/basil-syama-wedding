@@ -16,6 +16,10 @@ export const googleCalUrl = (ev, couple) => {
   return `https://calendar.google.com/calendar/render?${p}`;
 };
 
+// Google Maps directions to the venue, starting from wherever the guest is now.
+export const directionsUrl = (ev) =>
+  `https://www.google.com/maps/dir/?api=1&${new URLSearchParams({ destination: `${ev.venue}, ${ev.address}`, travelmode: "driving" })}`;
+
 // Pick images out of src/assets/images by name, if they exist.
 const all = import.meta.glob("./assets/images/**/*.{jpg,jpeg,png,webp,avif}", { eager: true });
 const byPath = Object.entries(all).map(([p, m]) => ({ path: p, img: m.default }));

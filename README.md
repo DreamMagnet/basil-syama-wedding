@@ -6,6 +6,11 @@ A fast, mobile-first wedding invitation site (v2 design) built with [Astro](http
 Everything (names, events, verses, RSVP, contacts) is in **`src/config/wedding.js`**.
 Leave a value empty (`""` or `[]`) to hide that section.
 
+- **Malayalam:** the "മലയാളം / English" switch uses **`src/config/malayalam.js`**. When you change a text in `wedding.js`, change its Malayalam version there too (parents' names, contacts, RSVP date…).
+- **Parents' names, RSVP link and contacts** are dummy values for now: replace them in both files.
+- **Music:** `music: ""` plays a soft built-in piano melody made by the browser (no file, no copyright issue). To use your own track, put an MP3 you have the rights to in `public/` (e.g. `public/music.mp3`, ideally under 2 MB) and set `music: "/music.mp3"`. It starts when the guest taps "Open Invitation"; the ♪ button pauses it.
+- **Wedding-day mode:** on the wedding day the countdown turns into "Today!" with directions, and after the last event it becomes "Just married". Preview it with `?day=today` or `?day=married` at the end of the address.
+
 ## Add photos
 Until real photos are added, the site uses **free placeholder photos from Unsplash** ([licence](https://unsplash.com/license): free to use, no permission needed). Their ids are listed under `placeholders` in `src/config/wedding.js`; copies live in `src/assets/images/placeholders/` (re-download them with `npm run placeholders` after changing the ids).
 

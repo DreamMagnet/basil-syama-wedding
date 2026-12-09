@@ -1,0 +1,5 @@
+---
+// The bride's name with her title ("Dr.") small and raised, switchable to Malayalam.
+import { wedding as w } from "../config/wedding.js";
+---
+{w.brideTitle && <small class="title" data-i18n="brideTitle">{w.brideTitle}</small>}{w.brideTitle ? " " : ""}<span data-i18n="bride">{w.bride}</span>

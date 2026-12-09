@@ -2,8 +2,9 @@
 import { getImage } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import O from "../components/Ornaments.astro";
+import Bride from "../components/Bride.astro";
 import { wedding as w } from "../config/wedding.js";
-import { googleCalUrl, findImage, photo, galleryPhotos, picture } from "../lib.js";
+import { googleCalUrl, directionsUrl, findImage, photo, galleryPhotos, picture } from "../lib.js";
 
 const couple = `${w.groom} & ${w.brideName}`;
 
@@ -25,28 +26,30 @@ const bgStyle = (p) => (p ? `background-image: url(${p.full})` : undefined);
   <noscript><style>.opener{display:none!important}</style></noscript>
   <div class="opener" id="opener" role="dialog" aria-label="Wedding invitation">
     <div class="opener__inner">
-      <p class="eyebrow">You are invited</p>
+      <button type="button" class="lang lang--opener" data-lang-toggle><span class="lang__ml" lang="ml">മലയാളം</span><span class="lang__en" lang="en">English</span></button>
+      <p class="eyebrow" data-i18n="opener.eyebrow">You are invited</p>
       <div class="envelope" aria-hidden="true">
         <div class="envelope__flap"></div>
         <div class="envelope__body"></div>
         <div class="seal"><span>{w.groom[0]}<i>&amp;</i>{w.bride[0]}</span></div>
       </div>
-      <p class="opener__names">{w.groom} <span class="amp">&amp;</span> {w.brideTitle && <small class="title">{w.brideTitle}</small>}{w.brideTitle ? " " : ""}{w.bride}</p>
-      <button class="btn btn--solid" id="openBtn" type="button">Open Invitation</button>
+      <p class="opener__names"><span data-i18n="groom">{w.groom}</span> <span class="amp">&amp;</span> <Bride /></p>
+      <button class="btn btn--solid" id="openBtn" type="button" data-i18n="opener.open">Open Invitation</button>
     </div>
   </div>
 
   <header class="nav" id="nav">
     <a href="#home" class="nav__mono">{w.monogram}</a>
+    <button type="button" class="lang lang--nav" data-lang-toggle><span class="lang__ml" lang="ml">മലയാളം</span><span class="lang__en" lang="en">English</span></button>
     <button class="nav__toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navLinks">
-      <span class="nav__bars" aria-hidden="true"></span><span class="sr-only">Menu</span>
+      <span class="nav__bars" aria-hidden="true"></span><span class="sr-only" data-i18n="nav.menu">Menu</span>
     </button>
     <nav aria-label="Sections" id="navLinks" class="nav__links">
-      <a href="#home">Home</a>
-      {(w.story?.text || couplePhoto) && <a href="#story">Our Story</a>}
-      <a href="#events">Events</a>
-      {gallery.length > 0 && <a href="#gallery">Gallery</a>}
-      {w.rsvpUrl && <a href="#rsvp">RSVP</a>}
+      <a href="#home" data-i18n="nav.home">Home</a>
+      {(w.story?.text || couplePhoto) && <a href="#story" data-i18n="nav.story">Our Story</a>}
+      <a href="#events" data-i18n="nav.events">Events</a>
+      {gallery.length > 0 && <a href="#gallery" data-i18n="nav.gallery">Gallery</a>}
+      {w.rsvpUrl && <a href="#rsvp" data-i18n="nav.rsvp">RSVP</a>}
     </nav>
   </header>
 
@@ -59,15 +62,15 @@ const bgStyle = (p) => (p ? `background-image: url(${p.full})` : undefined);
         </div>
       )}
       <div class="hero__content">
-        <p class="eyebrow reveal">Together with their families</p>
+        <p class="eyebrow reveal" data-i18n="hero.eyebrow">Together with their families</p>
         <h1 class="names reveal">
-          <span class="names__n">{w.groom}</span>
+          <span class="names__n" data-i18n="groom">{w.groom}</span>
           <span class="names__amp">&amp;</span>
-          <span class="names__n">{w.brideTitle && <small class="title">{w.brideTitle}</small>}{w.brideTitle ? " " : ""}{w.bride}</span>
+          <span class="names__n"><Bride /></span>
         </h1>
         <div class="hero__rule reveal" aria-hidden="true"><span></span><O kind="heart" /><span></span></div>
-        <p class="hero__date reveal">{w.dateDisplay}</p>
-        {w.place && <p class="hero__place reveal">{w.place}</p>}
+        <p class="hero__date reveal" data-i18n="dateDisplay">{w.dateDisplay}</p>
+        {w.place && <p class="hero__place reveal" data-i18n="place">{w.place}</p>}
       </div>
       <a href="#invite" class="scroll-cue" aria-label="Scroll down"><span></span></a>
     </section>
@@ -75,40 +78,65 @@ const bgStyle = (p) => (p ? `background-image: url(${p.full})` : undefined);
     <!-- GETTING MARRIED -->
     <section class="invite section" id="invite" aria-labelledby="inv-title">
       <O kind="cross" class="invite__cross reveal" />
-      <p class="eyebrow reveal">We are</p>
-      <h2 class="h2 reveal" id="inv-title">Getting Married</h2>
+      <p class="eyebrow reveal" data-i18n="invite.eyebrow">We are</p>
+      <h2 class="h2 reveal" id="inv-title" data-i18n="invite.title">Getting Married</h2>
       <O kind="divider" class="reveal" />
       <blockquote class="verse reveal">
-        <p>“{w.verse.text}”</p>
-        <cite>{w.verse.ref}</cite>
+        <p>“<span data-i18n="verse.text">{w.verse.text}</span>”</p>
+        <cite data-i18n="verse.ref">{w.verse.ref}</cite>
       </blockquote>
-      <p class="invite__line reveal">{w.invitationLine}</p>
+      <p class="invite__line reveal" data-i18n="invitationLine">{w.invitationLine}</p>
       <div class="parents reveal">
         <div>
-          <p class="parents__name">{w.groom}</p>
-          {w.groomParents && <p class="muted">{w.groomParents}</p>}
+          <p class="parents__name" data-i18n="groom">{w.groom}</p>
+          {w.groomParents && <p class="muted" data-i18n="groomParents">{w.groomParents}</p>}
         </div>
         <span class="parents__amp" aria-hidden="true">&amp;</span>
         <div>
-          <p class="parents__name">{w.brideTitle && <small class="title">{w.brideTitle}</small>}{w.brideTitle ? " " : ""}{w.bride}</p>
-          {w.brideParents && <p class="muted">{w.brideParents}</p>}
+          <p class="parents__name"><Bride /></p>
+          {w.brideParents && <p class="muted" data-i18n="brideParents">{w.brideParents}</p>}
         </div>
       </div>
     </section>
 
     <!-- COUNTDOWN -->
     <section class="countdown section section--tint" aria-labelledby="cd-title">
-      <p class="eyebrow reveal">Counting Down</p>
-      <h2 class="h2 reveal" id="cd-title">Until Our Big Day</h2>
-      <div class="cd reveal" id="countdown" data-target={w.dateISO}>
-        <div><span data-u="d">--</span><small>Days</small></div>
-        <div><span data-u="h">--</span><small>Hours</small></div>
-        <div><span data-u="m">--</span><small>Minutes</small></div>
-        <div><span data-u="s">--</span><small>Seconds</small></div>
+      <div class="cd-wrap" data-phase-show="count">
+        <p class="eyebrow reveal" data-i18n="cd.eyebrow">Counting Down</p>
+        <h2 class="h2 reveal" id="cd-title" data-i18n="cd.title">Until Our Big Day</h2>
+        <div class="cd reveal" id="countdown" data-target={w.dateISO} data-end={w.events.at(-1)?.end ?? w.dateISO}>
+          <div><span data-u="d">--</span><small data-i18n="cd.d">Days</small></div>
+          <div><span data-u="h">--</span><small data-i18n="cd.h">Hours</small></div>
+          <div><span data-u="m">--</span><small data-i18n="cd.m">Minutes</small></div>
+          <div><span data-u="s">--</span><small data-i18n="cd.s">Seconds</small></div>
+        </div>
       </div>
+
+      <!-- Wedding-day mode: shown by the script on the day, then after the wedding -->
+      <div class="dayof" data-phase-show="today" hidden>
+        <p class="eyebrow" data-i18n="day.today.eyebrow">The day is here</p>
+        <h2 class="h2 dayof__title" data-i18n="day.today.title">Today!</h2>
+        <ul class="dayof__list">
+          {w.events.map((ev, i) => (
+            <li><span class="dayof__time" data-i18n={`ev.${i}.time`}>{ev.time}</span><span class="dayof__name" data-i18n={`ev.${i}.name`}>{ev.name}</span></li>
+          ))}
+        </ul>
+        <div class="dayof__actions">
+          {w.events.map((ev, i) => (
+            <a class={`btn ${i === 0 ? "btn--solid" : "btn--ghost"}`} href={directionsUrl(ev)} target="_blank" rel="noopener noreferrer" data-i18n={`ev.${i}.dir`}>{ev.dirLabel ?? `Directions: ${ev.venue}`}</a>
+          ))}
+        </div>
+      </div>
+      <div class="dayof dayof--married" data-phase-show="married" hidden>
+        <O kind="heart" class="dayof__heart" />
+        <p class="eyebrow" data-i18n="day.married.eyebrow">By the grace of God</p>
+        <h2 class="h2 dayof__title" data-i18n="day.married.title">Just married</h2>
+        <p class="dayof__line" data-i18n="day.married.line">Thank you for your love, prayers and blessings.</p>
+      </div>
+
       <p class="cd__date reveal">{w.dateShort}</p>
 
-      <div class="std reveal" id="saveDate">
+      <div class="std reveal" id="saveDate" data-phase-hide="married">
         <div class="std__card" style={hero ? `background-image: url(${hero.src})` : undefined} aria-hidden="true">
           <p class="std__eyebrow">We're getting married</p>
           <p class="std__script">Save the Date</p>
@@ -117,11 +145,11 @@ const bgStyle = (p) => (p ? `background-image: url(${p.full})` : undefined);
           <p class="std__pill"><b class="std__n">--</b> <span class="std__l">days to go</span></p>
         </div>
         <div class="std__text">
-          <h3 class="std__title">Share the countdown</h3>
-          <p class="muted">Put our Save the Date card on your Instagram or WhatsApp story, and count down to {w.dateDisplay.replace(/^\w+, /, "")} with us.</p>
+          <h3 class="std__title" data-i18n="std.title">Share the countdown</h3>
+          <p class="muted" data-i18n="std.text">Put our Save the Date card on your Instagram or WhatsApp story, and count down to {w.dateDisplay.replace(/^\w+, /, "")} with us.</p>
           <div class="std__actions">
-            <button type="button" class="btn btn--solid" data-std="share">Share to Story</button>
-            <button type="button" class="btn btn--ghost" data-std="save">Save Card</button>
+            <button type="button" class="btn btn--solid" data-std="share" data-i18n="std.share">Share to Story</button>
+            <button type="button" class="btn btn--ghost" data-std="save" data-i18n="std.save">Save Card</button>
           </div>
           {w.hashtag && <p class="std__tag">{w.hashtag}</p>}
         </div>
@@ -138,11 +166,11 @@ const bgStyle = (p) => (p ? `background-image: url(${p.full})` : undefined);
             </figure>
           )}
           <div class="story__text">
-            {w.story?.eyebrow && <p class="eyebrow reveal">{w.story.eyebrow}</p>}
-            <h2 class="h2 reveal" id="story-title">Our Story</h2>
-            {w.story?.heading && <h3 class="story__heading reveal">{w.story.heading}</h3>}
-            {w.story?.text && <p class="reveal">{w.story.text}</p>}
-            <p class="story__sign reveal">{w.groom} <span>&amp;</span> {w.bride}</p>
+            {w.story?.eyebrow && <p class="eyebrow reveal" data-i18n="story.eyebrow">{w.story.eyebrow}</p>}
+            <h2 class="h2 reveal" id="story-title" data-i18n="story.title">Our Story</h2>
+            {w.story?.heading && <h3 class="story__heading reveal" data-i18n="story.heading">{w.story.heading}</h3>}
+            {w.story?.text && <p class="reveal" data-i18n="story.text">{w.story.text}</p>}
+            <p class="story__sign reveal"><span class="story__n" data-i18n="groom">{w.groom}</span> <span>&amp;</span> <span class="story__n" data-i18n="bride">{w.bride}</span></p>
           </div>
         </div>
       </section>
@@ -150,23 +178,40 @@ const bgStyle = (p) => (p ? `background-image: url(${p.full})` : undefined);
 
     <!-- EVENTS -->
     <section class="events section section--tint" id="events" aria-labelledby="ev-title">
-      <p class="eyebrow reveal">Join the Celebration</p>
-      <h2 class="h2 reveal" id="ev-title">Wedding Events</h2>
+      <p class="eyebrow reveal" data-i18n="events.eyebrow">Join the Celebration</p>
+      <h2 class="h2 reveal" id="ev-title" data-i18n="events.title">Wedding Events</h2>
       <O kind="divider" class="reveal" />
+
+      {w.timeline?.length > 0 && (
+        <div class="timeline reveal">
+          <h3 class="timeline__title" data-i18n="timeline.title">The Day at a Glance</h3>
+          <ol class="tl" style={`--n: ${w.timeline.length}`}>
+            {w.timeline.map((t, i) => (
+              <li class="tl__item">
+                <p class="tl__time" data-i18n={`tl.${i}.time`}>{t.time}</p>
+                <p class="tl__name" data-i18n={`tl.${i}.title`}>{t.title}</p>
+                {t.note && <p class="tl__note" data-i18n={`tl.${i}.note`}>{t.note}</p>}
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+
       <div class="events__grid">
-        {w.events.map((ev) => (
+        {w.events.map((ev, i) => (
           <article class="event reveal">
             <O kind={ev.icon} class="event__icon" />
-            <h3 class="event__name">{ev.name}</h3>
-            <p class="event__sub">{ev.subtitle}</p>
-            <p class="event__time">{ev.time}</p>
-            <p class="event__date">{ev.date}</p>
+            <h3 class="event__name" data-i18n={`ev.${i}.name`}>{ev.name}</h3>
+            <p class="event__sub" data-i18n={`ev.${i}.subtitle`}>{ev.subtitle}</p>
+            <p class="event__time" data-i18n={`ev.${i}.time`}>{ev.time}</p>
+            <p class="event__date" data-i18n={`ev.${i}.date`}>{ev.date}</p>
             <div class="event__rule" aria-hidden="true"><span></span><O kind="heart" /><span></span></div>
-            <p class="event__venue"><strong>{ev.venue}</strong><br />{ev.address}</p>
+            <p class="event__venue"><strong data-i18n={`ev.${i}.venue`}>{ev.venue}</strong><br /><span data-i18n={`ev.${i}.address`}>{ev.address}</span></p>
             <div class="event__actions">
-              <a class="btn btn--solid" href={ev.mapUrl} target="_blank" rel="noopener noreferrer">View on Map</a>
-              <a class="btn btn--ghost" href={googleCalUrl(ev, couple)} target="_blank" rel="noopener noreferrer">Add to Calendar</a>
+              <a class="btn btn--solid" href={directionsUrl(ev)} target="_blank" rel="noopener noreferrer"><svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></svg><span data-i18n="ev.directions">Directions</span></a>
+              <a class="btn btn--ghost" href={googleCalUrl(ev, couple)} target="_blank" rel="noopener noreferrer" data-i18n="ev.calendar">Add to Calendar</a>
             </div>
+            <a class="event__map" href={ev.mapUrl} target="_blank" rel="noopener noreferrer" data-i18n="ev.map">View on Map</a>
           </article>
         ))}
       </div>
@@ -175,8 +220,8 @@ const bgStyle = (p) => (p ? `background-image: url(${p.full})` : undefined);
     <!-- GALLERY -->
     {gallery.length > 0 && (
       <section class="gallery section" id="gallery" aria-labelledby="gal-title">
-        <p class="eyebrow reveal">Cherished Moments</p>
-        <h2 class="h2 reveal" id="gal-title">Our Gallery</h2>
+        <p class="eyebrow reveal" data-i18n="gallery.eyebrow">Cherished Moments</p>
+        <h2 class="h2 reveal" id="gal-title" data-i18n="gallery.title">Our Gallery</h2>
         <O kind="divider" class="reveal" />
         <div class="gallery__grid">
           {gallery.map((p, i) => (
@@ -189,24 +234,28 @@ const bgStyle = (p) => (p ? `background-image: url(${p.full})` : undefined);
     )}
 
     {w.rsvpUrl && (
-      <section class="rsvp section section--tint" id="rsvp">
-        <p class="eyebrow reveal">Kindly reply</p>
-        <h2 class="h2 reveal">RSVP</h2>
-        {w.rsvpBy && <p class="muted reveal">Please let us know by {w.rsvpBy}</p>}
-        <a class="btn btn--solid reveal" href={w.rsvpUrl} target="_blank" rel="noopener noreferrer">Respond Now</a>
+      <section class="rsvp section section--tint" id="rsvp" aria-labelledby="rsvp-title">
+        <p class="eyebrow reveal" data-i18n="rsvp.eyebrow">Kindly reply</p>
+        <h2 class="h2 reveal" id="rsvp-title" data-i18n="rsvp.title">RSVP</h2>
+        <O kind="divider" class="reveal" />
+        {w.rsvpBy && <p class="muted reveal" data-i18n="rsvp.by" data-i18n-date={w.rsvpBy}>Please let us know by {w.rsvpBy}</p>}
+        <a class="btn btn--solid reveal" href={w.rsvpUrl} target="_blank" rel="noopener noreferrer" data-i18n="rsvp.button">Respond Now</a>
       </section>
     )}
 
     {w.contacts.length > 0 && (
-      <section class="contact section">
-        <p class="eyebrow reveal">For any help</p>
+      <section class="contact section" aria-label="Family contacts">
+        <p class="eyebrow reveal" data-i18n="contact.eyebrow">For any help</p>
         <div class="contact__grid">
-          {w.contacts.map((c) => (
+          {w.contacts.map((c, i) => (
             <div class="contact__card reveal">
-              <p class="contact__name">{c.name}</p>
-              <p class="muted">{c.role}</p>
-              <a class="btn btn--ghost" href={`tel:${c.phone.replace(/\s/g, "")}`}>Call</a>
-              <a class="btn btn--ghost" href={`https://wa.me/${c.phone.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+              <p class="contact__role" data-i18n={`contact.${i}.role`}>{c.role}</p>
+              <p class="contact__name" data-i18n={`contact.${i}.name`}>{c.name}</p>
+              <p class="contact__phone">{c.phone}</p>
+              <div class="contact__actions">
+                <a class="btn btn--solid" href={`tel:${c.phone.replace(/\s/g, "")}`} data-i18n="contact.call">Call</a>
+                <a class="btn btn--ghost" href={`https://wa.me/${c.phone.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" data-i18n="contact.wa">WhatsApp</a>
+              </div>
             </div>
           ))}
         </div>
@@ -218,8 +267,8 @@ const bgStyle = (p) => (p ? `background-image: url(${p.full})` : undefined);
       <div class="quote__inner">
         <p class="quote__mark reveal" aria-hidden="true">“</p>
         <blockquote class="verse reveal">
-          <p>{w.closingQuote.text}</p>
-          <cite>{w.closingQuote.ref}</cite>
+          <p data-i18n="quote.text">{w.closingQuote.text}</p>
+          <cite data-i18n="quote.ref">{w.closingQuote.ref}</cite>
         </blockquote>
       </div>
     </section>
@@ -227,15 +276,15 @@ const bgStyle = (p) => (p ? `background-image: url(${p.full})` : undefined);
     <!-- CLOSING -->
     <section class="closing section">
       <O kind="cross" class="closing__cross reveal" />
-      <p class="closing__thanks reveal">Your presence and prayers are the greatest gift.</p>
-      <a class="btn btn--ghost reveal" id="shareWa" href={waHref} data-msg={shareMsg} data-fallback-url={w.site.url} target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
+      <p class="closing__thanks reveal" data-i18n="closing.thanks">Your presence and prayers are the greatest gift.</p>
+      <a class="btn btn--ghost reveal" id="shareWa" href={waHref} data-msg={shareMsg} data-fallback-url={w.site.url} target="_blank" rel="noopener noreferrer" data-i18n="closing.share">Share on WhatsApp</a>
     </section>
   </main>
 
   <footer class="footer">
-    <p class="footer__names">{w.groom} <span>&amp;</span> {w.brideTitle && <small class="title">{w.brideTitle}</small>}{w.brideTitle ? " " : ""}{w.bride}</p>
+    <p class="footer__names"><span class="footer__n" data-i18n="groom">{w.groom}</span> <span>&amp;</span> <Bride /></p>
     <p class="footer__date">{w.dateShort}</p>
-    {w.withLoveFrom && <p class="footer__love">With love from {w.withLoveFrom}</p>}
+    {w.withLoveFrom && <p class="footer__love"><span data-i18n="footer.love">With love from</span> {w.withLoveFrom}</p>}
   </footer>
 
   <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
@@ -256,23 +305,28 @@ const bgStyle = (p) => (p ? `background-image: url(${p.full})` : undefined);
     <div class="lb__actions">
       <button type="button" class="lb__act lb__like" data-act="like" aria-pressed="false">
         <svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 20.5S2 14.2 2 7.6C2 4.5 4.4 2 7.3 2c2 0 3.7 1.1 4.7 2.8C13 3.1 14.7 2 16.7 2 19.6 2 22 4.5 22 7.6c0 6.6-10 12.9-10 12.9z" /></svg>
-        <span>Love</span>
+        <span data-i18n="lb.love">Love</span>
       </button>
       <button type="button" class="lb__act" data-act="save">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14" /></svg>
-        <span>Save</span>
+        <span data-i18n="lb.save">Save</span>
       </button>
       <button type="button" class="lb__act" data-act="insta">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17" cy="7" r=".6" /></svg>
-        <span>Instagram Story</span>
+        <span data-i18n="lb.insta">Instagram Story</span>
       </button>
       <button type="button" class="lb__act" data-act="wa">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l1.2-3.6A8 8 0 1 1 8.4 18.6z" /><path d="M9.3 9.2c.3 2.4 2.2 4.3 4.6 4.8l1-1.1 1.6.8-.4 1.5c-3.6.2-7.2-3-7.4-6.6l1.5-.5.7 1.6z" /></svg>
-        <span>WhatsApp Status</span>
+        <span data-i18n="lb.wa">WhatsApp Status</span>
       </button>
     </div>
-    <p class="lb__hint">Double-tap a photo to send love</p>
+    <p class="lb__hint" data-i18n="lb.hint">Double-tap a photo to send love</p>
   </div>
+
+  <button type="button" class="music" id="musicBtn" hidden aria-pressed="false" aria-label="Play music" data-src={w.music || undefined}>
+    <svg class="music__note" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12" /><circle cx="6.5" cy="18" r="2.5" /><circle cx="16.5" cy="16" r="2.5" /></svg>
+    <span class="music__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  </button>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div id="shareData" hidden
