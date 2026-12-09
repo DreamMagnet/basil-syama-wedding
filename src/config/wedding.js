@@ -100,9 +100,9 @@ export const wedding = {
   },
 
   // Optional sections. Empty = hidden.
-  // DUMMY for now: put your Google Form link, reply-by date and real contacts here.
-  rsvpUrl: "https://forms.gle/replace-with-your-form", // e.g. a Google Form link
-  rsvpBy: "25 December 2026",
+  // DUMMY for now: put the real contacts here.
+  rsvpUrl: "", // RSVP removed at the couple's request; a Google Form link here brings it back
+  rsvpBy: "",
   contacts: [
     { name: "Contact Name", role: "Groom's family", phone: "+91 90000 00000" },
     { name: "Contact Name", role: "Bride's family", phone: "+91 90000 00001" },

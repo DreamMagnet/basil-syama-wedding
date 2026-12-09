@@ -244,7 +244,7 @@ const bgStyle = (p) => (p ? `background-image: url(${p.full})` : undefined);
     )}
 
     {w.contacts.length > 0 && (
-      <section class="contact section" aria-label="Family contacts">
+      <section class={`contact section ${w.rsvpUrl ? "" : "section--tint"}`} aria-label="Family contacts">
         <p class="eyebrow reveal" data-i18n="contact.eyebrow">For any help</p>
         <div class="contact__grid">
           {w.contacts.map((c, i) => (
