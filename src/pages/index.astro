@@ -104,6 +104,7 @@ const bgStyle = (p) => (p ? `background-image: url(${p.full})` : undefined);
       <div class="cd-wrap" data-phase-show="count">
         <p class="eyebrow reveal" data-i18n="cd.eyebrow">Counting Down</p>
         <h2 class="h2 reveal" id="cd-title" data-i18n="cd.title">Until Our Big Day</h2>
+        <O kind="divider" class="reveal" />
         <div class="cd reveal" id="countdown" data-target={w.dateISO} data-end={w.events.at(-1)?.end ?? w.dateISO}>
           <div><span data-u="d">--</span><small data-i18n="cd.d">Days</small></div>
           <div><span data-u="h">--</span><small data-i18n="cd.h">Hours</small></div>
@@ -244,8 +245,10 @@ const bgStyle = (p) => (p ? `background-image: url(${p.full})` : undefined);
     )}
 
     {w.contacts.length > 0 && (
-      <section class={`contact section ${w.rsvpUrl ? "" : "section--tint"}`} aria-label="Family contacts">
+      <section class={`contact section ${w.rsvpUrl ? "" : "section--tint"}`} aria-labelledby="contact-title">
         <p class="eyebrow reveal" data-i18n="contact.eyebrow">For any help</p>
+        <h2 class="h2 reveal" id="contact-title" data-i18n="contact.title">Family Contacts</h2>
+        <O kind="divider" class="reveal" />
         <div class="contact__grid">
           {w.contacts.map((c, i) => (
             <div class="contact__card reveal">

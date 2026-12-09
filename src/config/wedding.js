@@ -13,8 +13,8 @@ export const wedding = {
   hashtag: "#BasilWedsSyama", // shown in the photo viewer and on shared story images
 
   // Shown under the names. Fill in parents later, e.g. "Son of Mr. & Mrs. ..."
-  // DUMMY for now: replace with the real names (Malayalam versions are in malayalam.js).
-  groomParents: "Son of Mr. Father's Name & Mrs. Mother's Name, House Name, Place",
+  // Bride's parents are still DUMMY: replace with the real names (Malayalam versions are in malayalam.js).
+  groomParents: "Son of Mr. P P Paulose & Mrs. Shiji Paul, Palakkattu House, Valamboor",
   brideParents: "Daughter of Mr. Father's Name & Mrs. Mother's Name, House Name, Place",
 
   tradition: "Jacobite Syrian Christian",
@@ -62,9 +62,8 @@ export const wedding = {
 
   // "The day at a glance" timeline in the Events section.
   timeline: [
-    { time: "10:30 AM", title: "Holy Matrimony", note: "St. Thomas Jacobite Syrian Cathedral Great Church, Mazhuvannoor" },
-    { time: "12:15 PM", title: "On to the reception", note: "From the church to Rosa Mystica Convention Centre" },
-    { time: "12:30 PM", title: "Wedding Reception & Lunch", note: "Rosa Mystica Convention Centre, Pattimattom" },
+    { time: "10:30 AM", title: "Holy Matrimony" },
+    { time: "12:30 PM", title: "Wedding Reception & Lunch" },
   ],
 
   // Soft background music, started when the guest opens the invitation.
