@@ -44,4 +44,4 @@ jobs:
         run: npm ci && npm run build
       - name: Publish to Cloudflare Pages (project basilwedssyama only)
         if: steps.token.outputs.ok == 'true'
-        run: npx --yes wrangler@4 pages deploy dist --project-name basilwedssyama --branch v2 --commit-hash "$GITHUB_SHA" --commit-message "v2 ${GITHUB_SHA::7}"
+        run: npx --yes wrangler@4.172.1 pages deploy dist --project-name basilwedssyama --branch v2 --commit-hash "$GITHUB_SHA" --commit-message "v2 ${GITHUB_SHA::7}"

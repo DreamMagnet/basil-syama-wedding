@@ -44,15 +44,17 @@ const setMenu = (open) => {
   navToggle?.setAttribute("aria-expanded", String(open));
 };
 navToggle?.addEventListener("click", () => setMenu(!nav.classList.contains("nav--menu")));
-// Close the menu first, then scroll (Safari can drop the jump if both happen at once)
+// Close the menu first, then scroll; if a browser drops the smooth scroll, jump there.
 nav?.querySelectorAll(".nav__links a").forEach((a) => a.addEventListener("click", (e) => {
   const target = document.querySelector(a.getAttribute("href"));
   if (!target || !nav.classList.contains("nav--menu")) return;
   e.preventDefault();
   setMenu(false);
+  const y = () => Math.max(0, target.getBoundingClientRect().top + scrollY - (nav?.offsetHeight ?? 0));
   requestAnimationFrame(() => {
-    target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    window.scrollTo({ top: y(), behavior: reduce ? "auto" : "smooth" });
     history.replaceState(null, "", a.getAttribute("href"));
+    setTimeout(() => { if (Math.abs(target.getBoundingClientRect().top - (nav?.offsetHeight ?? 0)) > 80) window.scrollTo(0, y()); }, 900);
   });
 }));
 addEventListener("keydown", (e) => e.key === "Escape" && setMenu(false));
@@ -117,9 +119,11 @@ if (lb) {
     story(at).catch(() => {});
   };
 
+  const behind = [...document.querySelectorAll("body > header, body > main, body > footer")];
   const open = (i, from) => {
     opener = from;
     lb.hidden = false; root.classList.add("locked");
+    behind.forEach((el) => (el.inert = true));
     show(i);
     requestAnimationFrame(() => lb.classList.add("is-open"));
     lb.querySelector(".lb__close").focus({ preventScroll: true });
@@ -128,6 +132,7 @@ if (lb) {
     if (lb.hidden) return;
     lb.classList.remove("is-open");
     root.classList.remove("locked");
+    behind.forEach((el) => (el.inert = false));
     setTimeout(() => { lb.hidden = true; img.src = ""; bg.src = ""; fig.style.transform = ""; lb.style.removeProperty("--drag"); }, reduce ? 0 : 320);
     opener?.focus({ preventScroll: true });
   };
@@ -179,6 +184,12 @@ if (lb) {
 
   addEventListener("keydown", (e) => {
     if (lb.hidden) return;
+    if (e.key === "Tab") { // keep keyboard focus inside the viewer
+      const f = [...lb.querySelectorAll("button")].filter((b) => b.offsetParent !== null);
+      const i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+    }
     if (e.key === "Escape") close();
     if (e.key === "ArrowRight") show(at + 1, 1);
     if (e.key === "ArrowLeft") show(at - 1, -1);

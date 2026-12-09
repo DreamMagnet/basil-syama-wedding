@@ -181,7 +181,7 @@ const bgStyle = (p) => (p ? `background-image: url(${p.full})` : undefined);
         <div class="gallery__grid">
           {gallery.map((p, i) => (
             <a class="gallery__item reveal" href={p.full} data-full data-i={i} aria-label={`Open photo ${i + 1} of ${gallery.length}`}>
-              <img src={p.src} srcset={p.srcset} sizes="(max-width: 640px) 50vw, 360px" width={p.width} height={p.height} alt={`${couple}, photo ${i + 1}`} loading="lazy" decoding="async" />
+              <img src={p.src} srcset={p.srcset} sizes="(max-width: 560px) 50vw, (max-width: 1200px) 33vw, 380px" width={p.width} height={p.height} alt={`${couple}, photo ${i + 1}`} loading="lazy" decoding="async" />
             </a>
           ))}
         </div>

@@ -51,7 +51,7 @@ test("menu button opens the section links on phones", async ({ page, isMobile })
   await expect(page.locator("#events")).toBeInViewport();
 });
 
-test("gallery photos open in a viewer and can be stepped through", async ({ page }) => {
+test("gallery photos open in a viewer and can be stepped through", async ({ page, isMobile }) => {
   await openInvite(page);
   const items = page.locator("[data-full]");
   test.skip((await items.count()) < 2, "no gallery photos");
@@ -65,6 +65,10 @@ test("gallery photos open in a viewer and can be stepped through", async ({ page
   expect(await lb.locator(".lb__img").getAttribute("src")).not.toBe(first);
   await expect(lb.locator(".lb__count")).toHaveText(`2 / ${await items.count()}`);
   if (w.hashtag) await expect(lb.locator(".lb__tag")).toHaveText(w.hashtag);
+  if (!isMobile) { // keyboard focus stays inside the viewer
+    for (let i = 0; i < 12; i++) await page.keyboard.press("Tab");
+    expect(await page.evaluate(() => !!document.activeElement?.closest("#lightbox"))).toBe(true);
+  }
   await page.getByRole("button", { name: "Close photo" }).click();
   await expect(lb).toBeHidden();
 });
