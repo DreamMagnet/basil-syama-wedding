@@ -142,7 +142,7 @@ const bgStyle = (p) => (p ? `background-image: url(${p.full})` : undefined);
         <div class="std__card" style={hero ? `background-image: url(${hero.src})` : undefined} aria-hidden="true">
           <p class="std__eyebrow">We're getting married</p>
           <p class="std__script">Save the Date</p>
-          <p class="std__names">{w.groom}<span>&amp;</span>{w.brideTitle && <small class="title">{w.brideTitle}</small>}{w.brideTitle ? " " : ""}{w.bride}</p>
+          <p class="std__names">{w.groom}<span>&amp;</span>{w.brideName}</p>
           <p class="std__date">{w.dateShort}</p>
           <p class="std__pill"><b class="std__n">--</b> <span class="std__l">days to go</span></p>
         </div>

@@ -1,5 +1,5 @@
 ---
-// The bride's name with her title ("Dr.") small and raised, switchable to Malayalam.
+// The bride's name with her title, on one line in the same font and size: "Dr Syama".
 import { wedding as w } from "../config/wedding.js";
 ---
-{w.brideTitle && <small class="title" data-i18n="brideTitle">{w.brideTitle}</small>}{w.brideTitle ? " " : ""}<span data-i18n="bride">{w.bride}</span>
+<span class="bride-name">{w.brideTitle && <span data-i18n="brideTitle">{w.brideTitle}</span>}{w.brideTitle ? "\u00a0" : ""}<span data-i18n="bride">{w.bride}</span></span>

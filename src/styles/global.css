@@ -156,7 +156,8 @@ p { text-wrap: pretty; }
 .nav:not(.nav--solid) { text-shadow: 0 1px 2px rgba(0,0,0,.45), 0 1px 14px rgba(0,0,0,.35); }
 .nav:not(.nav--solid) .nav__links a { font-weight: 500; }
 .names { margin: 1rem 0 .4rem; font-family: var(--serif); font-weight: 400; display: flex; flex-direction: column; align-items: center; line-height: .95; }
-.names__n { font-size: clamp(3.6rem, 2.2rem + 7.5vw, 7rem); letter-spacing: .01em; }
+.names__n { font-size: clamp(3.2rem, 2rem + 7vw, 7rem); letter-spacing: .01em; white-space: nowrap; }
+.bride-name { white-space: nowrap; }
 .names .title { font-size: max(.28em, 14px); vertical-align: 1.7em; margin-right: -.1em; letter-spacing: .04em; }
 .names__amp { font-family: var(--script); font-size: clamp(2rem, 1.5rem + 2.5vw, 3.2rem); color: var(--accent-soft); margin: .25em 0 .1em; line-height: 1; }
 .hero__rule, .event__rule { display: flex; align-items: center; justify-content: center; gap: .8rem; margin: 1rem auto .6rem; }

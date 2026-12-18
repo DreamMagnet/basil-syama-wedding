@@ -50,20 +50,10 @@ function spaced(ctx, text, cx, y, spacing) {
   ctx.textAlign = "center";
 }
 
-// "Dr." small and italic, then the name.
+// The title and the name on one line, same font and size: "Dr Syama".
 function titledName(ctx, title, name, cx, y, size) {
-  if (!title) { ctx.font = `400 ${size}px ${SERIF}`; ctx.fillText(name, cx, y); return; }
-  ctx.font = `italic 400 ${size * 0.42}px ${SERIF}`;
-  const tw = ctx.measureText(title + " ").width;
   ctx.font = `400 ${size}px ${SERIF}`;
-  const nw = ctx.measureText(name).width;
-  const x0 = cx - (tw + nw) / 2;
-  ctx.textAlign = "left";
-  ctx.font = `italic 400 ${size * 0.42}px ${SERIF}`;
-  ctx.fillText(title, x0, y - size * 0.32);
-  ctx.font = `400 ${size}px ${SERIF}`;
-  ctx.fillText(name, x0 + tw, y);
-  ctx.textAlign = "center";
+  ctx.fillText(title ? `${title} ${name}` : name, cx, y);
 }
 
 function heart(ctx, cx, cy, s) {
@@ -128,18 +118,15 @@ export async function storyFrame(src) {
   const ampW = ctx.measureText(amp).width;
   ctx.font = `400 104px ${SERIF}`;
   const gW = ctx.measureText(t.groom).width;
-  ctx.font = `italic 400 44px ${SERIF}`;
-  const tW = t.brideTitle ? ctx.measureText(t.brideTitle + " ").width : 0;
-  ctx.font = `400 104px ${SERIF}`;
-  const bW = ctx.measureText(t.bride).width;
-  const gap = 26, total = gW + gap + ampW + gap + tW + bW;
+  const brideFull = t.brideTitle ? `${t.brideTitle} ${t.bride}` : t.bride;
+  const bW = ctx.measureText(brideFull).width;
+  const gap = 26, total = gW + gap + ampW + gap + bW;
   let x = W / 2 - total / 2; const y = 1500;
   ctx.textAlign = "left";
   ctx.fillText(t.groom, x, y); x += gW + gap;
   ctx.font = `400 100px ${SCRIPT}`; ctx.fillStyle = "#e3c9b8"; ctx.fillText(amp, x, y); x += ampW + gap;
   ctx.fillStyle = "#fff";
-  if (t.brideTitle) { ctx.font = `italic 400 44px ${SERIF}`; ctx.fillText(t.brideTitle, x, y - 36); x += tW; }
-  ctx.font = `400 104px ${SERIF}`; ctx.fillText(t.bride, x, y);
+  ctx.font = `400 104px ${SERIF}`; ctx.fillText(brideFull, x, y);
   ctx.textAlign = "center";
 
   rule(ctx, W / 2, 1565, "rgba(255,255,255,.8)");

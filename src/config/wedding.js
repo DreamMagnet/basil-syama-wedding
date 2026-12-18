@@ -6,7 +6,7 @@
 export const wedding = {
   groom: "Basil",
   bride: "Syama",
-  brideTitle: "Dr.", // shown before the bride's name; "" to hide
+  brideTitle: "Dr", // shown before the bride's name, same size as the name ("Dr Syama"); "" to hide
   // Full names as shown on the invitation
   get brideName() { return [this.brideTitle, this.bride].filter(Boolean).join(" "); },
   monogram: "B & S",
@@ -113,8 +113,8 @@ export const wedding = {
   },
 
   site: {
-    title: "Basil & Dr. Syama · Wedding Invitation",
-    description: "Join us as Basil & Dr. Syama are united in holy matrimony on 9 January 2027.",
+    title: "Basil & Dr Syama · Wedding Invitation",
+    description: "Join us as Basil & Dr Syama are united in holy matrimony on 9 January 2027.",
     // Set to your final address once the domain is chosen.
     // A build can override it, e.g. SITE_URL=https://other-address npm run build
     url: (typeof process !== "undefined" && process.env?.SITE_URL) || "https://basilwedssyama.pages.dev",
