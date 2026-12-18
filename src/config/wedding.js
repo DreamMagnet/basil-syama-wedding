@@ -13,8 +13,8 @@ export const wedding = {
   hashtag: "#BasilWedsSyama", // shown in the photo viewer and on shared story images
 
   // Shown under the names, as on the printed invitation (Malayalam versions are in malayalam.js).
-  groomParents: "Son of P P Paulose & Shiji Paul, Palakkattu House, Valamboor, Pattimattom",
-  brideParents: "Daughter of M. Mathai Kunju & Sherly Mathai Kunju, Karikottil House, Kadayirippu, Kolenchery",
+  groomParents: "Son of Mr P P Paulose & Shiji Paul, Palakkattu House, Valamboor, Pattimattom",
+  brideParents: "Daughter of Mr M. Mathai Kunju & Sherly Mathai Kunju, Karikottil House, Kadayirippu, Kolenchery",
 
   tradition: "Jacobite Syrian Christian",
   verse: {
