@@ -131,7 +131,8 @@ test("names, date, verse and place are shown", async ({ page }) => {
   await expect(names).toContainText(w.bride);
   if (w.brideTitle) await expect(names).toContainText(w.brideTitle);
   await expect(page.locator(".hero__date")).toHaveText(w.dateDisplay);
-  await expect(page.locator(".hero__place")).toHaveText(w.place);
+  if (w.place) await expect(page.locator(".hero__place")).toHaveText(w.place);
+  else await expect(page.locator(".hero__place")).toHaveCount(0);
   await expect(page.locator(".invite .verse")).toContainText(w.verse.ref);
 });
 
