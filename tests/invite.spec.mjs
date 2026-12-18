@@ -270,14 +270,14 @@ test("day plan timeline lists the flow of the day", async ({ page }) => {
   }
 });
 
-test("parents and family contacts are shown, RSVP is hidden", async ({ page }) => {
+test("parents are shown; family contacts and RSVP are hidden", async ({ page }) => {
   await openInvite(page);
   await expect(page.locator(".parents")).toContainText(w.groomParents);
+  await expect(page.locator(".parents")).toContainText(w.brideParents);
   await expect(page.locator("#rsvp")).toHaveCount(0);
   await expect(page.locator('a[href="#rsvp"]')).toHaveCount(0);
-  await expect(page.locator(".contact__card")).toHaveCount(w.contacts.length);
-  const tel = await page.locator(".contact__card").first().getByRole("link", { name: "Call" }).getAttribute("href");
-  expect(tel).toBe(`tel:${w.contacts[0].phone.replace(/\s/g, "")}`);
+  await expect(page.locator(".contact")).toHaveCount(0);
+  await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);
 });
 
 test("Malayalam switch translates the page and is remembered", async ({ page }) => {

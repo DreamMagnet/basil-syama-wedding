@@ -105,10 +105,6 @@ export const ml = {
   "contact.title": "ബന്ധപ്പെടാൻ",
   "contact.call": "വിളിക്കുക",
   "contact.wa": "വാട്ട്സ്ആപ്പ്",
-  "contact.0.name": "പേര്",
-  "contact.0.role": "വരന്റെ കുടുംബം",
-  "contact.1.name": "പേര്",
-  "contact.1.role": "വധുവിന്റെ കുടുംബം",
 
   // closing
   "quote.text":

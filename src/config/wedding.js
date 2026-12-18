@@ -98,13 +98,11 @@ export const wedding = {
   },
 
   // Optional sections. Empty = hidden.
-  // DUMMY for now: put the real contacts here.
   rsvpUrl: "", // RSVP removed at the couple's request; a Google Form link here brings it back
   rsvpBy: "",
-  contacts: [
-    { name: "Contact Name", role: "Groom's family", phone: "+91 90000 00000" },
-    { name: "Contact Name", role: "Bride's family", phone: "+91 90000 00001" },
-  ],
+  // Family contacts removed at the couple's request. To bring the section back, add e.g.
+  // { name: "Name", role: "Groom's family", phone: "+91 ..." } (and its Malayalam keys).
+  contacts: [],
   withLoveFrom: "",
 
   closingQuote: {
