@@ -12,10 +12,9 @@ export const wedding = {
   monogram: "B & S",
   hashtag: "#BasilWedsSyama", // shown in the photo viewer and on shared story images
 
-  // Shown under the names. Fill in parents later, e.g. "Son of Mr. & Mrs. ..."
-  // Bride's parents are still DUMMY: replace with the real names (Malayalam versions are in malayalam.js).
-  groomParents: "Son of Mr. P P Paulose & Mrs. Shiji Paul, Palakkattu House, Valamboor",
-  brideParents: "Daughter of Mr. Father's Name & Mrs. Mother's Name, House Name, Place",
+  // Shown under the names, as on the printed invitation (Malayalam versions are in malayalam.js).
+  groomParents: "Son of P P Paulose & Shiji Paul, Palakkattu House, Valamboor, Pattimattom",
+  brideParents: "Daughter of M. Mathai Kunju & Sherly Mathai Kunju, Karikottil House, Kadayirippu, Kolenchery",
 
   tradition: "Jacobite Syrian Christian",
   verse: {
