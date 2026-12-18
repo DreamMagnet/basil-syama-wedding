@@ -38,9 +38,9 @@ export const galleryPhotos = () => {
 };
 
 /** A ready-to-use responsive picture: { src, srcset, width, height, full }, or undefined. */
-export async function picture(img, widths = [480, 800, 1200, 1800]) {
+export async function picture(img, widths = [480, 800, 1200, 1800], quality) {
   if (!img) return undefined;
-  const set = await getImage({ src: img, widths, format: "webp" });
+  const set = await getImage({ src: img, widths, format: "webp", ...(quality ? { quality } : {}) });
   const full = await getImage({ src: img, width: Math.min(1600, img.width), format: "webp" });
   return { src: set.src, srcset: set.srcSet.attribute, width: set.attributes.width, height: set.attributes.height, full: full.src, source: img };
 }

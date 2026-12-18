@@ -9,7 +9,8 @@ import { googleCalUrl, directionsUrl, findImage, photo, galleryPhotos, picture }
 const couple = `${w.groom} & ${w.brideName}`;
 
 // Real photos in src/assets/images win; otherwise the free placeholders are used.
-const hero = await picture(photo("hero"));
+// The hero is the first thing guests see: more sizes (phones are 2-3x screens) and a higher quality.
+const hero = await picture(photo("hero"), [640, 900, 1200, 1600, 2000], 88);
 const couplePhoto = await picture(photo("couple"), [400, 700, 1000]);
 const quotePhoto = await picture(photo("quote"), [800, 1400, 2000]);
 const gallery = await Promise.all(galleryPhotos().map((img) => picture(img, [360, 640, 960])));
