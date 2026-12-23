@@ -51,65 +51,14 @@ test("menu button opens the section links on phones", async ({ page, isMobile })
   await expect(page.locator("#events")).toBeInViewport();
 });
 
-test("gallery photos open in a viewer and can be stepped through", async ({ page, isMobile }) => {
+test("photo gallery is gone, with no menu link left behind", async ({ page }) => {
   await openInvite(page);
-  const items = page.locator("[data-full]");
-  test.skip((await items.count()) < 2, "no gallery photos");
-  await items.first().scrollIntoViewIfNeeded();
-  await items.first().click();
-  const lb = page.locator("#lightbox");
-  await expect(lb).toBeVisible();
-  await expect(lb.locator(".lb__count")).toHaveText(`1 / ${await items.count()}`);
-  const first = await lb.locator(".lb__img").getAttribute("src");
-  await page.keyboard.press("ArrowRight");
-  expect(await lb.locator(".lb__img").getAttribute("src")).not.toBe(first);
-  await expect(lb.locator(".lb__count")).toHaveText(`2 / ${await items.count()}`);
-  if (w.hashtag) await expect(lb.locator(".lb__tag")).toHaveText(w.hashtag);
-  if (!isMobile) { // keyboard focus stays inside the viewer
-    for (let i = 0; i < 12; i++) await page.keyboard.press("Tab");
-    expect(await page.evaluate(() => !!document.activeElement?.closest("#lightbox"))).toBe(true);
-  }
-  await page.getByRole("button", { name: "Close photo" }).click();
-  await expect(lb).toBeHidden();
-});
-
-test("love a photo: heart stays after reload", async ({ page }) => {
-  await openInvite(page);
-  const items = page.locator("[data-full]");
-  test.skip((await items.count()) < 1, "no gallery photos");
-  await items.nth(1).scrollIntoViewIfNeeded();
-  await items.nth(1).click();
-  const like = page.locator('#lightbox [data-act="like"]');
-  await expect(like).toHaveAttribute("aria-pressed", "false");
-  await like.click();
-  await expect(like).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: "Close photo" }).click();
-  await expect(items.nth(1)).toHaveClass(/is-liked/);
-  await page.reload();
-  await expect(page.locator("[data-full]").nth(1)).toHaveClass(/is-liked/);
-});
-
-test("photo viewer: save and story buttons make the right images", async ({ page, isMobile }) => {
-  test.skip(isMobile, "share sheet on phones; downloads checked on desktop");
-  await openInvite(page);
-  const items = page.locator("[data-full]");
-  test.skip((await items.count()) < 1, "no gallery photos");
-  await items.first().scrollIntoViewIfNeeded();
-  await items.first().click();
-  await page.evaluate(() => { navigator.canShare = () => false; });
-  for (const [act, name] of [["save", /-01\.jpg$/], ["insta", /-story\.jpg$/], ["wa", /-story\.jpg$/]]) {
-    const dl = page.waitForEvent("download");
-    await page.locator(`#lightbox [data-act="${act}"]`).click();
-    const d = await dl;
-    expect(d.suggestedFilename()).toMatch(name);
-    if (act === "insta") {
-      const size = await page.evaluate(async (u) => {
-        const r = await fetch(u); const b = await createImageBitmap(await r.blob()); return [b.width, b.height];
-      }, d.url()).catch(() => null);
-      if (size) expect(size).toEqual([1080, 1920]);
-    }
-  }
-  await expect(page.locator("#toast")).toContainText("WhatsApp");
+  await expect(page.locator("#gallery, .gallery__grid, #lightbox")).toHaveCount(0);
+  await expect(page.locator('a[href="#gallery"]')).toHaveCount(0);
+  // every menu link still leads to a section on the page
+  const broken = await page.evaluate(() => [...document.querySelectorAll("#navLinks a")]
+    .map((a) => a.getAttribute("href")).filter((h) => !document.querySelector(h)));
+  expect(broken).toEqual([]);
 });
 
 test("Save the Date card shows the days left and can be saved", async ({ page, isMobile }) => {

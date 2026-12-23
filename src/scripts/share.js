@@ -76,65 +76,8 @@ function canvas() {
   return [c, c.getContext("2d")];
 }
 
-function backdrop(ctx, img, dark = 0.5) {
-  ctx.fillStyle = "#2e2421"; ctx.fillRect(0, 0, W, H);
-  ctx.save();
-  if ("filter" in ctx) ctx.filter = "blur(36px) saturate(1.1)";
-  cover(ctx, img, -60, -60, W + 120, H + 120);
-  ctx.restore();
-  const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, `rgba(30,20,16,${dark})`);
-  g.addColorStop(0.55, `rgba(30,20,16,${dark - 0.1})`);
-  g.addColorStop(1, `rgba(30,20,16,${dark + 0.2})`);
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-}
-
 const toBlob = (c, type = "image/jpeg", q = 0.9) =>
   new Promise((ok, fail) => c.toBlob((b) => (b ? ok(b) : fail(new Error("could not make image"))), type, q));
-
-/** A gallery photo in a 9:16 frame with the couple's names, date and hashtag. */
-export async function storyFrame(src) {
-  const [img] = await Promise.all([loadImage(src), fontsReady()]);
-  const t = info();
-  const [c, ctx] = canvas();
-  backdrop(ctx, img, 0.42);
-  ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = "#fff";
-
-  ctx.font = `400 30px ${SANS}`;
-  spaced(ctx, "THE WEDDING OF", W / 2, 300, 9);
-
-  // Photo, printed like a keepsake card
-  const pw = 780, ph = 975, px = (W - pw) / 2, py = 350, pad = 22;
-  ctx.save();
-  ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 60; ctx.shadowOffsetY = 24;
-  ctx.fillStyle = "#fffaf7"; ctx.fillRect(px - pad, py - pad, pw + pad * 2, ph + pad * 2);
-  ctx.restore();
-  cover(ctx, img, px, py, pw, ph, 0.35);
-
-  ctx.fillStyle = "#fff";
-  ctx.font = `400 104px ${SERIF}`;
-  const amp = "&";
-  ctx.font = `400 100px ${SCRIPT}`;
-  const ampW = ctx.measureText(amp).width;
-  ctx.font = `400 104px ${SERIF}`;
-  const gW = ctx.measureText(t.groom).width;
-  const brideFull = t.brideTitle ? `${t.brideTitle} ${t.bride}` : t.bride;
-  const bW = ctx.measureText(brideFull).width;
-  const gap = 26, total = gW + gap + ampW + gap + bW;
-  let x = W / 2 - total / 2; const y = 1500;
-  ctx.textAlign = "left";
-  ctx.fillText(t.groom, x, y); x += gW + gap;
-  ctx.font = `400 100px ${SCRIPT}`; ctx.fillStyle = "#e3c9b8"; ctx.fillText(amp, x, y); x += ampW + gap;
-  ctx.fillStyle = "#fff";
-  ctx.font = `400 104px ${SERIF}`; ctx.fillText(brideFull, x, y);
-  ctx.textAlign = "center";
-
-  rule(ctx, W / 2, 1565, "rgba(255,255,255,.8)");
-  ctx.fillStyle = "#fff"; ctx.font = `400 34px ${SANS}`;
-  spaced(ctx, t.dateShort, W / 2, 1640, 10);
-  if (t.hashtag) { ctx.fillStyle = "#e3c9b8"; ctx.font = `400 30px ${SANS}`; spaced(ctx, t.hashtag, W / 2, 1700, 3); }
-  return new File([await toBlob(c)], `${t.slug}-story.jpg`, { type: "image/jpeg" });
-}
 
 export const daysLeft = (target) => {
   const ms = new Date(target).getTime() - Date.now();
@@ -187,15 +130,6 @@ export async function saveTheDate() {
   spaced(ctx, label.toUpperCase(), bx + 45 + nW + 20 + lW / 2, by + 62, 4);
 
   return new File([await toBlob(c)], `${t.slug}-save-the-date.jpg`, { type: "image/jpeg" });
-}
-
-/** The photo itself as a JPEG (WebP is awkward in many phone galleries). */
-export async function photoFile(src, name) {
-  const img = await loadImage(src);
-  const c = document.createElement("canvas");
-  c.width = img.naturalWidth; c.height = img.naturalHeight;
-  c.getContext("2d").drawImage(img, 0, 0);
-  return new File([await toBlob(c, "image/jpeg", 0.92)], name, { type: "image/jpeg" });
 }
 
 export function download(file) {

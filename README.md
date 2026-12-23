@@ -22,7 +22,6 @@ To use your own photos, drop them into `src/assets/images/` (JPG/PNG/WebP, the b
 | `couple.jpg` | "Our Story" photo (portrait, 4:5) |
 | `quote.jpg` | Background of the Bible-verse banner near the end |
 | `share.jpg` | WhatsApp link preview (falls back to hero) |
-| `gallery/01.jpg`, `gallery/02.jpg` … | Gallery, in file-name order (any shape; it lays out like a mosaic). Adding even one replaces all placeholder gallery photos |
 
 When every real photo is in, delete the `src/assets/images/placeholders/` folder.
 
@@ -65,6 +64,7 @@ secret `CLOUDFLARE_API_TOKEN` (a Cloudflare API token with *Account → Cloudfla
 Older versions can be restored from the project's **Deployments** tab in Cloudflare (Rollback).
 
 ## Branches
+- `v3_no_photo_gallery`: the v2 design without the photo gallery.
 - `v2`: the new design (full-photo hero, story, gallery mosaic, verse banner). Merge into `main` when happy.
 - `dev`: work in progress (Cloudflare gives it its own preview link).
 - `main`: what guests see. Merge `dev` into `main` when happy.

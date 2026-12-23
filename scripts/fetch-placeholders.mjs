@@ -10,11 +10,10 @@ const jobs = [
   ["hero.jpg", ph.hero],
   ["couple.jpg", ph.couple],
   ["quote.jpg", ph.quote],
-  ...(ph.gallery ?? []).map((id, i) => [`gallery/${String(i + 1).padStart(2, "0")}.jpg`, id]),
 ].filter(([, id]) => id);
 
 await rm(dir, { recursive: true, force: true });
-await mkdir(new URL("gallery/", dir), { recursive: true });
+await mkdir(dir, { recursive: true });
 for (const [file, id] of jobs) {
   if (!/^photo-[\w-]+$/.test(id)) throw new Error(`Not an Unsplash photo id: ${id}`);
   const res = await fetch(`https://images.unsplash.com/${id}?w=2000&q=82&fm=jpg&fit=max`);

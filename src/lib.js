@@ -25,17 +25,10 @@ const all = import.meta.glob("./assets/images/**/*.{jpg,jpeg,png,webp,avif}", { 
 const byPath = Object.entries(all).map(([p, m]) => ({ path: p, img: m.default }));
 export const findImage = (name) =>
   byPath.find((x) => new RegExp(`/images/${name}\\.[a-z]+$`, "i").test(x.path))?.img;
-export const galleryImages = () =>
-  byPath.filter((x) => x.path.includes("/images/gallery/")).sort((a, b) => a.path.localeCompare(b.path)).map((x) => x.img);
 
 // Real photos in src/assets/images win; otherwise the free placeholder copies in
 // src/assets/images/placeholders (see scripts/fetch-placeholders.mjs) are used.
 export const photo = (name) => findImage(name) ?? findImage(`placeholders/${name}`);
-export const galleryPhotos = () => {
-  const real = galleryImages();
-  if (real.length) return real;
-  return byPath.filter((x) => x.path.includes("/images/placeholders/gallery/")).sort((a, b) => a.path.localeCompare(b.path)).map((x) => x.img);
-};
 
 /** A ready-to-use responsive picture: { src, srcset, width, height, full }, or undefined. */
 export async function picture(img, widths = [480, 800, 1200, 1800], quality) {
